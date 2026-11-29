@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { MODELS } from "../src/server/models";
 import { modelProblems } from "./check-models";
 
-const live = (id: string, parameters: string[], prompt = "0.00000007", completion = "0.0000002") => ({
+const perToken = (perMillion: number) => String(perMillion / 1_000_000);
+const live = (id: string, parameters: string[], prompt = perToken(MODELS.fast.inputPerMillion), completion = perToken(MODELS.fast.outputPerMillion)) => ({
   id,
   pricing: { prompt, completion },
   supported_parameters: parameters,

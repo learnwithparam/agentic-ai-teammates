@@ -20,7 +20,7 @@ export type ModelTier = {
 const NEEDS = ["tools", "tool_choice", "structured_outputs", "response_format"] as const;
 
 export const MODELS: Record<Tier, ModelTier> = {
-  fast: { id: "nvidia/nemotron-3.5-lightning", inputPerMillion: 0.07, outputPerMillion: 0.2, needs: NEEDS },
+  fast: { id: "nvidia/nemotron-3.5-lightning", inputPerMillion: 0.05, outputPerMillion: 0.2, needs: NEEDS },
   strong: { id: "openai/gpt-6-luna", inputPerMillion: 0.1, outputPerMillion: 0.5, needs: NEEDS },
 };
 
