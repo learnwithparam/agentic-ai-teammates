@@ -18,6 +18,12 @@ OpenRouter is the service that runs the AI models. You get a key from it.
 
 ## How it works
 
+<!-- canvas -->
+![Meet the apps the teammate works in.](../images/canvas/work-apps.svg)
+
+Step through [Meet the apps the teammate works in](https://canvas.learnwithparam.com/case.html#teammates/2) one part at a time.
+<!-- /canvas -->
+
 `npm run setup` writes fresh secrets into `.env`. It also starts Postgres and Keycloak. It also starts OpenFGA and MinIO.
 Postgres is the database. Keycloak handles sign-in.
 

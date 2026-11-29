@@ -19,6 +19,12 @@ The stack is running, and several invoices have been through the board.
 
 ## How it works
 
+<!-- canvas -->
+![Route each call to the right model.](../images/canvas/model-routing.svg)
+
+Step through [Route each call to the right model](https://canvas.learnwithparam.com/case.html#teammates/15) one part at a time.
+<!-- /canvas -->
+
 There are two tiers, a quick check and a deeper look. The quick check is cheaper. The deeper look is stronger and costs more.
 The UI never names the model, only the tier.
 

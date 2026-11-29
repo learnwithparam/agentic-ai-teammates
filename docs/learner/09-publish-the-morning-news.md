@@ -19,6 +19,16 @@ An `EXA_API_KEY` in `.env` adds Exa as another source. Exa is a search service.
 
 ## How it works
 
+<!-- canvas -->
+![Send messages through an outbox after the run.](../images/canvas/outbox.svg)
+
+Step through [Send messages through an outbox after the run](https://canvas.learnwithparam.com/case.html#teammates/20) one part at a time.
+
+![Build a new teammate from one definition.](../images/canvas/teammate-definition.svg)
+
+Step through [Build a new teammate from one definition](https://canvas.learnwithparam.com/case.html#teammates/25) one part at a time.
+<!-- /canvas -->
+
 The news teammate is a graph in `src/server/teammates/news/graph.ts`:
 
 | Node | What it does |

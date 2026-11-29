@@ -18,6 +18,16 @@ The stack is running. The news edition from [Publish the morning news](09-publis
 
 ## How it works
 
+<!-- canvas -->
+![Start quiet until the scores earn trust.](../images/canvas/quiet-start.svg)
+
+Step through [Start quiet until the scores earn trust](https://canvas.learnwithparam.com/case.html#teammates/21) one part at a time.
+
+![Attack the teammate before you trust it.](../images/canvas/red-team.svg)
+
+Step through [Attack the teammate before you trust it](https://canvas.learnwithparam.com/case.html#teammates/22) one part at a time.
+<!-- /canvas -->
+
 A run never sends anything. Its tools write a row to the outbox, in `src/server/outbox.ts`. A row is one message waiting to go out.
 The dispatcher sends rows one at a time:
 

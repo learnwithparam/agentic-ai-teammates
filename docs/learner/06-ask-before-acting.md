@@ -19,6 +19,20 @@ The stack is running, and two invoices wait in Needs approval from [Check every 
 
 ## How it works
 
+<!-- canvas -->
+![Hold every key inside a gateway.](../images/canvas/key-gateway.svg)
+
+Step through [Hold every key inside a gateway](https://canvas.learnwithparam.com/case.html#teammates/11) one part at a time.
+
+![Ask a person before a risky action.](../images/canvas/human-approval.svg)
+
+Step through [Ask a person before a risky action](https://canvas.learnwithparam.com/case.html#teammates/12) one part at a time.
+
+![Post each approved bill exactly once.](../images/canvas/exactly-once.svg)
+
+Step through [Post each approved bill exactly once](https://canvas.learnwithparam.com/case.html#teammates/13) one part at a time.
+<!-- /canvas -->
+
 Every tool call goes to the gateway. A tool is one action the teammate may ask for, such as reading mail or posting a bill.
 The gateway decides each call in one of three ways:
 

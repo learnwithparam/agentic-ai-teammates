@@ -19,6 +19,12 @@ The stack is running. At least one invoice has been through the board.
 
 ## How it works
 
+<!-- canvas -->
+![Stop every run inside clear limits.](../images/canvas/run-limits.svg)
+
+Step through [Stop every run inside clear limits](https://canvas.learnwithparam.com/case.html#teammates/5) one part at a time.
+<!-- /canvas -->
+
 The worker turns each claimed batch of inbox events into one run, in `src/server/run.ts`. Every run has the same shape:
 
 1. It loads a stable system prompt and the list of tools. It also loads the teammate's instructions from memory, and the events. A system prompt is the standing instructions the model reads first. A tool is one action the model may ask for.

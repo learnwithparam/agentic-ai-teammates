@@ -21,6 +21,12 @@ The stack is running. Lessons up to [Follow up on time and remember what people 
 
 ## How it works
 
+<!-- canvas -->
+![Hand work over with the asker's access.](../images/canvas/handoff.svg)
+
+Step through [Hand work over with the asker's access](https://canvas.learnwithparam.com/case.html#teammates/26) one part at a time.
+<!-- /canvas -->
+
 The chat panel is "Talk to Invoice teammate" on the right of Mission Control. A message is an inbox event, like a mail. A run answers it with the teammate's own tools and rules.
 
 `capabilities.chat` in the teammate's definition says how far chat may go:

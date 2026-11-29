@@ -17,6 +17,20 @@ The stack is running. At least one approval was decided in [Ask a person before 
 
 ## How it works
 
+<!-- canvas -->
+![Wake the teammate on a timer.](../images/canvas/timer.svg)
+
+Step through [Wake the teammate on a timer](https://canvas.learnwithparam.com/case.html#teammates/4) one part at a time.
+
+![Keep memory as plain notes.](../images/canvas/plain-notes.svg)
+
+Step through [Keep memory as plain notes](https://canvas.learnwithparam.com/case.html#teammates/17) one part at a time.
+
+![Decide what the teammate remembers.](../images/canvas/memory-choice.svg)
+
+Step through [Decide what the teammate remembers](https://canvas.learnwithparam.com/case.html#teammates/19) one part at a time.
+<!-- /canvas -->
+
 **Timers** live in their own table, in `src/server/timers.ts`. A timer is either a schedule or a single time.
 A schedule uses a cron line, a short pattern that sets repeated times. It runs in the company's time zone.
 

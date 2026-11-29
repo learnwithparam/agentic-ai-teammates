@@ -20,6 +20,12 @@ The stack is running. You have seen one invoice go through in [Read an invoice w
 
 ## How it works
 
+<!-- canvas -->
+![Check each invoice in plain code before it posts.](../images/canvas/code-check.svg)
+
+Step through [Check each invoice in plain code before it posts](https://canvas.learnwithparam.com/case.html#teammates/10) one part at a time.
+<!-- /canvas -->
+
 `checkInvoice` in `src/server/checks.ts` is a plain function.
 It takes the extracted invoice and the facts QuirkBooks holds. It returns a list of reasons. A reason is a short code for one problem.
 

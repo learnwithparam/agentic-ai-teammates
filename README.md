@@ -30,6 +30,12 @@ The design follows the five parts of [Building always-on agents](https://claude.
 
 Nothing here is a stand-in. Every model call is real, and every service is the one you deploy.
 
+<!-- canvas -->
+![Follow one invoice email through the whole system.](docs/images/canvas/teammates-whole-map.svg)
+
+Step through [Follow one invoice email through the whole system](https://canvas.learnwithparam.com/case.html#teammates/33) one part at a time.
+<!-- /canvas -->
+
 ## Lessons
 
 Every lesson runs on `main` with the stack up. You read the files and run the real flow. Then you remove one named guard. A guard is a line of code that refuses a bad action. Watch its test fail, then put the guard back.

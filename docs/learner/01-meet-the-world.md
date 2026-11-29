@@ -20,6 +20,12 @@ The stack from [Start the stack](00-start-the-stack.md) is running, and you are 
 
 ## How it works
 
+<!-- canvas -->
+![Meet the apps the teammate works in.](../images/canvas/work-apps.svg)
+
+Step through [Meet the apps the teammate works in](https://canvas.learnwithparam.com/case.html#teammates/2) one part at a time.
+<!-- /canvas -->
+
 - **LMail** (port 8801) takes real mail by SMTP on port 2525. When mail arrives in a watched mailbox, it sends a signed notice to Mission Control. The notice looks like Gmail's. It holds only the mailbox and a history number, which counts how far the mailbox has been read. The signature lets the receiver check who sent it.
 - **LDrive** (port 8802) keeps folders in MinIO. A new file in a watched folder sends a notice shaped like Google Drive's.
 - **QuirkBooks** (port 8803) keeps vendors, purchase orders and bills. A purchase order is an order a company sends to a vendor before the vendor bills it. QuirkBooks also keeps a double-entry journal, where each entry has two sides so the books always balance. Every write lands in its audit log. An audit log is the record of who changed what.

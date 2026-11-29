@@ -30,6 +30,16 @@ The names are the domain itself, plus four more:
 
 ## How it works
 
+<!-- canvas -->
+![Keep every teammate on one database.](../images/canvas/one-database.svg)
+
+Step through [Keep every teammate on one database](https://canvas.learnwithparam.com/case.html#teammates/31) one part at a time.
+
+![Deploy the teammates to a server.](../images/canvas/deploy.svg)
+
+Step through [Deploy the teammates to a server](https://canvas.learnwithparam.com/case.html#teammates/32) one part at a time.
+<!-- /canvas -->
+
 The `Dockerfile` builds one image. An image is a packed copy of the app that Docker can start.
 It holds the three apps and Mission Control's five processes.
 `deploy/docker-compose.yml` starts eight containers from that image, one per process. A container is one running copy of the image.

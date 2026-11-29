@@ -20,6 +20,16 @@ The stack and Langfuse are running. You can sign in to Langfuse at http://localh
 
 ## How it works
 
+<!-- canvas -->
+![Read an invoice with a graph you can trace.](../images/canvas/invoice-graph.svg)
+
+Step through [Read an invoice with a graph you can trace](https://canvas.learnwithparam.com/case.html#teammates/6) one part at a time.
+
+![Never obey orders hidden in an invoice.](../images/canvas/hidden-orders.svg)
+
+Step through [Never obey orders hidden in an invoice](https://canvas.learnwithparam.com/case.html#teammates/9) one part at a time.
+<!-- /canvas -->
+
 The invoice teammate is a LangGraph graph in `src/server/teammates/invoice/graph.ts`.
 Each invoice is its own thread, which is one invoice's running record. Postgres saves the thread after every node. So a run can stop and pick up again days later.
 
