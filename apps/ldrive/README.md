@@ -1,6 +1,6 @@
 # LDrive
 
-LDrive is the shared folders for Bramble Studio. People drop files on its web page.
+LDrive is the shared folders for the company (`Bramble Studio`). People drop files on its web page.
 Programs read its change log, and they hear about new files on a channel.
 
 For example, a vendor's invoice file goes into the Invoices folder. The invoice teammate then hears about it.

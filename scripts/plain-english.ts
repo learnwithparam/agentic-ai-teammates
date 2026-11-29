@@ -461,6 +461,34 @@ function configuredGrade(): number {
   return typeof grade === "number" ? grade : DEFAULT_READING_GRADE;
 }
 
+// A page says the role (admin, approver, viewer, the company). A seeded value stays only as text the reader
+// types or sees on screen: in backticks, bold, "quotes", a "> " prompt line or a code block.
+// Mermaid is a code block the reader sees as a picture, so its labels are checked.
+const SEEDED = /(?<![\p{L}.@_-])(Bramble|Ada|Ravi|Mei)(?![\p{L}_])/gu;
+
+export function checkSeededNames(file: string, markdown: string): Problem[] {
+  const prose: string[] = [];
+  const drawn: string[] = [];
+  let openFence = "";
+  let mermaid = false;
+  for (const line of markdown.split("\n")) {
+    const isFence = fenceOn(line) !== "";
+    if (isFence && openFence === "") mermaid = /^`{3,}mermaid/.test(line.trim());
+    openFence = openFenceAfter(line, openFence);
+    if (isFence) continue;
+    if (openFence !== "") {
+      if (mermaid) drawn.push(line);
+    } else if (!/^\s*>\s/.test(line)) prose.push(line);
+  }
+  const shown = prose
+    .join("\n")
+    .replace(/`[^`\n]*`/g, "")
+    .replace(/\*\*(?:(?!\*\*|\n\n)[\s\S])+\*\*/g, "")
+    .replace(/"(?:(?!\n\n)[^"])*"/g, "");
+  const names = new Set([...`${shown}\n${drawn.join("\n")}`.matchAll(SEEDED)].map((match) => match[1]));
+  return [...names].map((name) => ({ file, message: `seeded name "${name}" in the page's own words; say the role` }));
+}
+
 // The check tests itself first: code quoted inside a longer fence is never read as prose.
 function fencesAreSkipped(): boolean {
   const sample = ["Intro.", "````text", "```yaml", "quoted: inside", "```", "````", "Outro."];
@@ -481,7 +509,7 @@ if (import.meta.main) {
       : markdownFiles(ROOT);
   const readProblems = (file: string) => problemsIn(file, readFileSync(file, "utf8"), gradeLimit);
   const problemsInFile = readProblems;
-  const problems = files.flatMap((file) => [...problemsInFile(file), ...teachProblems(file, readFileSync(file, "utf8"), gradeLimit)]);
+  const problems = files.flatMap((file) => [...problemsInFile(file), ...teachProblems(file, readFileSync(file, "utf8"), gradeLimit), ...checkSeededNames(file, readFileSync(file, "utf8"))]);
   for (const problem of problems) {
     console.error(`${relative(ROOT, problem.file)}: ${problem.message}`);
   }

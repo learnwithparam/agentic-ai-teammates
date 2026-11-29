@@ -53,13 +53,13 @@ A person decides on the card. The decision goes into the teammate's inbox as an 
 
 OpenFGA checks who may decide. OpenFGA is the permission service. It reads the person's sign-in from Keycloak, the sign-in service.
 
-Ada is an admin and may decide any amount. Ravi may decide up to 5,000 EUR. Mei may only view.
+The admin may decide any amount. The approver may decide up to 5,000 EUR. The viewer may only look.
 
 ```mermaid
 sequenceDiagram
   participant Graph as invoice graph
   participant Gateway
-  participant Person as Ravi, approver up to 5,000
+  participant Person as Approver, up to 5,000
   participant Web as web: decide
   participant FGA as OpenFGA
   participant Inbox
@@ -84,9 +84,9 @@ Open a held card and read its brief, the short summary the teammate wrote for yo
 
 Open Activity. Under the outbox, the audit log has both decisions with your name and your note.
 
-Sign in as `mei@bramble.example` in a private window. Mei sees the same cards. In place of the buttons, each card says she can view approvals but not decide them.
+Sign in as the viewer (`mei@bramble.example`) in a private window. The viewer sees the same cards. In place of the buttons, each card says the viewer can see approvals but not decide them.
 
-Open Settings as Ada. Each tool shows its default, and you can set a standing rule for it.
+Open Settings as the admin. Each tool shows its default, and you can set a standing rule for it.
 
 ![Settings with tool rules](../images/mc-settings.png)
 

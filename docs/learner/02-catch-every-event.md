@@ -21,9 +21,9 @@ The stack is running. You have sent at least one invoice in [Meet the apps your 
 ## How it works
 
 <!-- canvas -->
-![Catch every event once with a durable inbox.](../images/canvas/durable-inbox.svg)
+![Save each event in an inbox before any work.](../images/canvas/durable-inbox.svg)
 
-Step through [Catch every event once with a durable inbox](https://canvas.learnwithparam.com/case.html#teammates/3) one part at a time.
+Step through [Save each event in an inbox before any work](https://canvas.learnwithparam.com/case.html#teammates/3) one part at a time.
 <!-- /canvas -->
 
 The webhook handler in `src/server/hooks.ts` receives each notice. A webhook is a message that one app sends to another over the web when something happens.

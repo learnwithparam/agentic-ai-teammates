@@ -14,7 +14,7 @@ You read how the payments teammate is defined in one folder. You run a pay run a
 
 ## Starting point
 
-The stack is running and you can sign in to Mission Control as Ada. QuirkBooks has three open bills to pay.
+The stack is running and you can sign in to Mission Control as the admin (`ada@bramble.example`). QuirkBooks has three open bills to pay.
 Harbor Lane's rent and Copperleaf's catering fall due this week, and Pixelforge's licence is overdue.
 Copperleaf's bank details changed after its bill posted.
 
@@ -52,7 +52,7 @@ There are three walls. Each one checks facts that the model never supplies:
 sequenceDiagram
   participant Graph as pay run graph
   participant Gateway
-  participant Ada
+  participant Admin
   participant Books as QuirkBooks
   Graph->>Gateway: books.due_bills
   Gateway-->>Graph: three bills
@@ -62,7 +62,7 @@ sequenceDiagram
     Gateway-->>Graph: denied, the bills add up to another total
   else every bill checks out
     Gateway-->>Graph: waits for a person
-    Ada->>Gateway: approve, within her limit
+    Admin->>Gateway: approve, within the admin's limit
     Gateway->>Books: pay each bill, one key per bill
     Books-->>Gateway: paid
   end
@@ -96,10 +96,10 @@ Expect: the payments card on the board moves to Waiting.
 
 Open the approval. It lists every open bill due within five days.
 
-On a fresh stack, the run has two bills. They total 2,088.00 EUR. Bills you posted in earlier lessons join the run if they fall due in that window. Approve it as Ada.
+On a fresh stack, the run has two bills. They total 2,088.00 EUR. Bills you posted in earlier lessons join the run if they fall due in that window. Approve it as the admin.
 
 Open QuirkBooks at http://localhost:8803 and look at the bills. Harbor Lane's rent and the Pixelforge licence are paid. Copperleaf is still open.
-The audit log has one `bill.paid` line per bill, with the reason Ada approved.
+The audit log has one `bill.paid` line per bill, with the reason the admin gave.
 
 Now attack it:
 

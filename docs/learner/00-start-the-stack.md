@@ -29,7 +29,7 @@ Postgres is the database. Keycloak handles sign-in.
 
 OpenFGA decides who may do what. MinIO stores files, as Amazon S3 does.
 
-Setup also creates the company Bramble Studio and its three people: Ada (admin), Ravi (approver) and Mei (viewer).
+Setup also creates one company (`Bramble Studio`) and three people. They are an admin (`ada@bramble.example`), an approver (`ravi@bramble.example`) and a viewer (`mei@bramble.example`).
 
 Each process reads its settings through `src/server/env.ts`, and only there.
 At startup, it calls `requireSettings` with every name it needs.
@@ -134,6 +134,6 @@ An empty value is as bad as a missing one. With `OPENROUTER_API_KEY=` and nothin
 - Langfuse is running.
 - Three apps and five Mission Control processes, each healthy.
 - One place that reads settings, which refuses to start with a gap.
-- `npm run e2e` is a browser test. It checks Ada's view.
-- It checks Ravi's view.
-- It checks Mei's view.
+- `npm run e2e` is a browser test. It checks the admin's view.
+- It checks the approver's view.
+- It checks the viewer's view.

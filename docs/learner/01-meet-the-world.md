@@ -16,7 +16,7 @@ You send a real invoice by mail and see it land in LMail. You also see QuirkBook
 
 ## Starting point
 
-The stack from [Start the stack](00-start-the-stack.md) is running, and you are signed in as Ada.
+The stack from [Start the stack](00-start-the-stack.md) is running, and you are signed in as the admin.
 
 ## How it works
 
@@ -66,7 +66,7 @@ npm run invoices:send -- 01-northwind-paper
 
 Expect: the command ends without an error.
 
-Open LMail at http://localhost:8801 and pick the Bramble accounts payable mailbox. This is the mailbox where vendors' bills arrive. The invoice is there with its PDF.
+Open LMail at http://localhost:8801 and pick the company's accounts payable mailbox (`ap@bramble.example`). This is the mailbox where vendors' bills arrive. The invoice is there with its PDF.
 
 ![LMail with an invoice and its PDF](../images/lmail.png)
 

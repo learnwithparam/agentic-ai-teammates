@@ -5,7 +5,7 @@
 An approval that nobody answers sits there for a week. The vendor waits for its money.
 An always-on teammate needs a clock it can trust, and a memory that outlives every run.
 
-For example, Ravi approved a vendor's new bank account last month. A teammate that forgets this asks him again.
+For example, last month the approver said yes to a vendor's new bank account. A teammate that forgets this asks again.
 
 ## Goal
 
@@ -66,15 +66,15 @@ sequenceDiagram
   participant Timers
   participant Scheduler
   participant Inbox
-  participant Ravi
+  participant Approver
   Approvals->>Timers: remind:a1 at now + 24 hours
-  alt Ravi decides within the day
-    Ravi->>Approvals: approved
+  alt Approver decides within the day
+    Approver->>Approvals: approved
     Approvals->>Timers: cancel remind:a1
   else nobody decides
     Scheduler->>Timers: remind:a1 is due
     Scheduler->>Inbox: timer.fired, once
-    Inbox-->>Ravi: a reminder: this approval still waits
+    Inbox-->>Approver: a reminder: this approval still waits
   end
 ```
 
@@ -98,12 +98,12 @@ In Mission Control, click Invoice teammate in the sidebar. Then open the Schedul
 
 ![The invoice teammate's Schedule tab](../images/mc-schedule.png)
 
-Open Settings as Ada. Add a line to the invoice teammate's instructions. For example: Copperleaf bills in US dollars. The next run reads it.
+Open Settings as the admin. Add a line to the invoice teammate's instructions. For example: Copperleaf bills in US dollars. The next run reads it.
 
 ![Settings with the teammate's instructions](../images/mc-settings.png)
 
-Now open the Memory tab. It shows the instructions and every note the teammate keeps. Ada can delete a wrong note.
-Sign in as Mei. She sees the instructions only, because viewers never see the notes.
+Now open the Memory tab. It shows the instructions and every note the teammate keeps. The admin can delete a wrong note.
+Sign in as the viewer (`mei@bramble.example`). The viewer sees only the instructions, because viewers never see the notes.
 
 ![The invoice teammate's Memory tab](../images/mc-memory.png)
 

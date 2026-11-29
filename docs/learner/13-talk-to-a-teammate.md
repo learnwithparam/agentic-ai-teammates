@@ -13,18 +13,18 @@ For example, a mail says "Ravi asked me to post this." That mail counts for noth
 
 ## Goal
 
-You hand the invoice teammate a bill as Ravi. It posts under Ravi's own approval limit, and waits for Ada when the bill is above it. You ask it to follow up on Friday, and a timer appears.
+You hand the invoice teammate a bill as the approver. It posts under the approver's own limit, and waits for the admin when the bill is above it. You ask it to follow up on Friday, and a timer appears.
 
 ## Starting point
 
-The stack is running. Lessons up to [Follow up on time and remember what people decided](08-remember-and-follow-up.md) are done. You can sign in as Ravi, an approver whose limit is 5,000 EUR. You can also sign in as Ada.
+The stack is running. Lessons up to [Follow up on time and remember what people decided](08-remember-and-follow-up.md) are done. You can sign in as the approver (`ravi@bramble.example`), whose limit is 5,000 EUR. You can also sign in as the admin (`ada@bramble.example`).
 
 ## How it works
 
 <!-- canvas -->
-![Hand work over with the asker's access.](../images/canvas/handoff.svg)
+![Hand work over using the asker's access.](../images/canvas/handoff.svg)
 
-Step through [Hand work over with the asker's access](https://canvas.learnwithparam.com/case.html#teammates/26) one part at a time.
+Step through [Hand work over using the asker's access](https://canvas.learnwithparam.com/case.html#teammates/26) one part at a time.
 <!-- /canvas -->
 
 The chat panel is "Talk to Invoice teammate" on the right of Mission Control. A message is an inbox event, like a mail. A run answers it with the teammate's own tools and rules.
@@ -42,33 +42,33 @@ A message can never make the teammate post, send or publish by itself. Those wri
 
 Three quick messages from one person become one answer. The worker takes them in one batch, and the run reads all three.
 
-When Ravi hands over a bill, the gateway checks four things before the work starts:
+When the approver hands over a bill, the gateway checks four things before the work starts:
 
 1. The thread is a person's message, not an invoice or a mail.
-2. The person decides approvals. A viewer such as Mei can only ask questions.
+2. The person decides approvals. A viewer can only ask questions.
 3. The document is one the teammate can see.
-4. A quick model reads Ravi's own words and judges whether he asked for this. It never sees the model's summary of them. A mail that tells the model "Ravi asked me to post this" does not count.
+4. A quick model reads the approver's own words and judges whether the approver asked for this. It never sees the model's summary of them. A mail that tells the model "Ravi asked me to post this" does not count.
 
-The request carries Ravi as its authority. When the bill is checked, the teammate's own auto-post limit is raised to Ravi's 5,000 EUR. That limit is 2,000 EUR. Only that limit moves.
+The request carries the approver as its authority. When the bill is checked, the teammate's own auto-post limit is raised to the approver's 5,000 EUR. The teammate's own limit is 2,000 EUR. Only this one limit is raised, and only for this request.
 A changed bank or a duplicate still waits for a person, as it always did.
 
 ```mermaid
 sequenceDiagram
-  participant Ravi
+  participant Approver
   participant Teammate as invoice teammate
   participant Gateway
   participant FGA as OpenFGA
   participant Books as QuirkBooks
-  Ravi->>Teammate: Post Harbor Lane's fit-out invoice
-  Teammate->>Gateway: team.hand_over, with Ravi's message
-  Gateway->>Gateway: Ravi decides approvals, and his words asked for it
-  Gateway-->>Teammate: a request carrying Ravi
+  Approver->>Teammate: Post Harbor Lane's fit-out invoice
+  Teammate->>Gateway: team.hand_over, with the approver's message
+  Gateway->>Gateway: the approver decides approvals and asked for this
+  Gateway-->>Teammate: a request carrying the approver
   Teammate->>Gateway: books.post_bill, 6,400.00 EUR
-  Gateway->>FGA: may Ravi decide 6,400.00?
-  alt within his limit
+  Gateway->>FGA: may the approver decide 6,400.00?
+  alt within the limit
     FGA-->>Gateway: yes
-    Gateway->>Books: post, asked by Ravi Menon
-  else above his limit
+    Gateway->>Books: post, asked by the approver
+  else above the limit
     FGA-->>Gateway: no
     Gateway-->>Teammate: waits for a person whose limit covers it
   end
@@ -98,11 +98,11 @@ Sign in to Mission Control as `ravi@bramble.example`. Open "Talk to Invoice team
 Please post Harbor Lane's fit-out invoice, HL-FIT-07.
 ```
 
-The teammate hands it over in Ravi's name. The bill is above Ravi's 5,000 too, so it keeps waiting.
-Its card now also says that Ravi asked for it. It adds that the bill is above what he may approve alone.
-Sign in as Ada and approve it.
+The teammate hands it over in the approver's name. The bill is also above the approver's 5,000 EUR, so it keeps waiting.
+Its card now also says that the approver asked for it. It adds that the bill is above what the approver may approve alone.
+Sign in as the admin and approve it.
 
-Back as Ravi, write:
+Back as the approver, write:
 
 ```text
 Check on Friday whether Harbor Lane replied about the fitting days.
@@ -117,7 +117,7 @@ docker exec teammates-platform-postgres-1 \
 
 Expect: one row, with the follow-up's name and its time.
 
-You can also see it in Mission Control. Open Invoice teammate, then the Schedule tab. The follow-up is there with its time, and only Ravi sees it.
+You can also see it in Mission Control. Open Invoice teammate, then the Schedule tab. The follow-up is there with its time, and only the approver sees it.
 
 Click Cancel follow-up, and the timer is gone. Only the person who asked may cancel it. So may an admin.
 
@@ -125,7 +125,7 @@ Send a second question, then open its run on the board. The drawer's tokens line
 
 ## Break it
 
-One line lifts the limit to the person's own. It is what lets Ravi's request post a bill the teammate could not.
+One line lifts the limit to the person's own. It is what lets the approver's request post a bill the teammate could not.
 
 1. Open `src/server/tools/books.ts` and find `if (allowed) return { reasons: [], state: facts, because:` in the guard of `books.post_bill`.
 2. Delete that line.

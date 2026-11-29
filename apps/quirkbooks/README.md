@@ -1,6 +1,6 @@
 # QuirkBooks
 
-QuirkBooks is the books for Bramble Studio. It keeps vendors and purchase orders. It also keeps bills, a double-entry journal and an audit log.
+QuirkBooks is the books for the company (`Bramble Studio`). It keeps vendors and purchase orders. It also keeps bills, a double-entry journal and an audit log.
 A double-entry journal records each entry on two sides, so the books always balance.
 
 For example, a bill that Mission Control posts shows in the Bills tab. The tab also shows who posted it.

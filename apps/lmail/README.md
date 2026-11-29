@@ -1,6 +1,6 @@
 # LMail
 
-LMail is the mail for Bramble Studio and its vendors. People read and write mail on its web page.
+LMail is the mail for the company (`Bramble Studio`) and its vendors. People read and write mail on its web page.
 Mission Control reads and sends mail through its API, with a key.
 
 For example, the invoice teammate reads a vendor's invoice email here. Then it posts the bill to QuirkBooks.

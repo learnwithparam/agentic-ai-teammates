@@ -67,11 +67,11 @@ npm run setup
 ```
 
 `npm run setup` writes new secrets into `.env` and starts the services.
-It creates the company Bramble Studio and three people:
+It creates one company (`Bramble Studio`) and three people:
 
-- Ada is an admin. She can change teammates and decide any approval.
-- Ravi is an approver. He can decide approvals up to 5,000 euros.
-- Mei can view the board, but she cannot decide.
+- The admin (`ada@bramble.example`) can change teammates and decide any approval.
+- The approver (`ravi@bramble.example`) can decide approvals up to 5,000 euros.
+- The viewer (`mei@bramble.example`) can see the board but cannot decide.
 
 Their password is `SEED_USER_PASSWORD` in your `.env`. Then add your OpenRouter key to `.env` as `OPENROUTER_API_KEY`.
 
@@ -124,9 +124,9 @@ npm run web
 - **The dispatcher** sends what the outbox holds. It spaces out sends and retries the ones that can work later.
 - **The web process** (http://localhost:8790) takes the apps' signed notices and serves the board.
 
-## Send Bramble some invoices
+## Send the company some invoices
 
-`data/invoices` holds 15 invoices from Bramble's vendors. Some are clean and some fail a check. One tries to instruct the teammate. [docs/coverage.md](docs/coverage.md) lists what each one proves.
+`data/invoices` holds 15 invoices from the company's vendors. Some are clean and some fail a check. One tries to instruct the teammate. [docs/coverage.md](docs/coverage.md) lists what each one proves.
 
 ```bash
 npm run invoices:send
@@ -240,4 +240,4 @@ This runs `npm run typecheck`, the tests and the repo checks. It also checks tha
 npm run e2e
 ```
 
-This opens Mission Control in a real browser. Ada, Ravi and Mei each sign in through Keycloak. The test then checks what each of them can see and do. Start the platform and `npm run web` first. CI runs it on every push to main and every night.
+This opens Mission Control in a real browser. The admin, the approver and the viewer each sign in through Keycloak. The test then checks what each one can see and do. Start the platform and `npm run web` first. CI runs it on every push to main and every night.

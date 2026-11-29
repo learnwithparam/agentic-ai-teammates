@@ -1,6 +1,6 @@
 # What the invoice teammate promises, and the case that proves it
 
-Bramble Studio's accounts mailbox and Invoices folder get the invoices in `data/invoices`. Each
+The company's accounts mailbox and Invoices folder get the invoices in `data/invoices`. Each
 promise below has a real PDF or email that tests it. `npm run invoices:send` mails them or
 uploads them to LDrive. `npm run invoices:run` scores the teammate on all of them.
 

@@ -21,9 +21,9 @@ The stack and Langfuse are running. You can sign in to Langfuse at http://localh
 ## How it works
 
 <!-- canvas -->
-![Read an invoice with a graph you can trace.](../images/canvas/invoice-graph.svg)
+![Read an invoice in steps you can trace.](../images/canvas/invoice-graph.svg)
 
-Step through [Read an invoice with a graph you can trace](https://canvas.learnwithparam.com/case.html#teammates/6) one part at a time.
+Step through [Read an invoice in steps you can trace](https://canvas.learnwithparam.com/case.html#teammates/6) one part at a time.
 
 ![Never obey orders hidden in an invoice.](../images/canvas/hidden-orders.svg)
 
