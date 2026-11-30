@@ -21,9 +21,9 @@ The stack is running. You have seen one invoice go through in [Read an invoice w
 ## How it works
 
 <!-- canvas -->
-![Check the facts in plain code.](../images/canvas/code-check.svg)
+![Check the facts with plain code.](../images/canvas/check-the-facts-with-plain-code.svg)
 
-Step through [Check the facts in plain code](https://canvas.learnwithparam.com/case.html#teammates/6) one part at a time.
+Step through [Check the facts with plain code](https://canvas.learnwithparam.com/case.html#teammates/12) one part at a time.
 <!-- /canvas -->
 
 `checkInvoice` in `src/server/checks.ts` is a plain function.

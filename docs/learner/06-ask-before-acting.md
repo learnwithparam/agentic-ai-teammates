@@ -21,9 +21,9 @@ The stack is running, and two invoices wait in Needs approval from [Check every 
 ## How it works
 
 <!-- canvas -->
-![Ask a person before risky actions.](../images/canvas/human-approval.svg)
+![Ask a person before a risky action.](../images/canvas/ask-a-person-before-a-risky-action.svg)
 
-Step through [Ask a person before risky actions](https://canvas.learnwithparam.com/case.html#teammates/7) one part at a time.
+Step through [Ask a person before a risky action](https://canvas.learnwithparam.com/case.html#teammates/13) one part at a time.
 <!-- /canvas -->
 
 Every tool call goes to the gateway. A tool is one action the teammate may ask for, such as reading mail or posting a bill.

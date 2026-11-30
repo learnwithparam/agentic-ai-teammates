@@ -31,9 +31,9 @@ The design follows the five parts of [Building always-on agents](https://claude.
 Nothing here is a stand-in. Every model call is real, and every service is the one you deploy.
 
 <!-- canvas -->
-![See the whole teammate system.](docs/images/canvas/teammates-whole-map.svg)
+![See what runs inside the core.](docs/images/canvas/see-what-runs-inside-the-core.svg)
 
-Step through [See the whole teammate system](https://canvas.learnwithparam.com/case.html#teammates/15) one part at a time.
+Step through [See what runs inside the core](https://canvas.learnwithparam.com/case.html#teammates/21) one part at a time.
 <!-- /canvas -->
 
 ## Lessons

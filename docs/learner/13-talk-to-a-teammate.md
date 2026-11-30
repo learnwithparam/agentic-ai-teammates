@@ -21,9 +21,9 @@ The stack is running. Lessons up to [Follow up on time and remember what people 
 ## How it works
 
 <!-- canvas -->
-![Talk to a teammate with your access.](../images/canvas/chat-access.svg)
+![Talk to a teammate safely.](../images/canvas/talk-to-a-teammate-safely.svg)
 
-Step through [Talk to a teammate with your access](https://canvas.learnwithparam.com/case.html#teammates/14) one part at a time.
+Step through [Talk to a teammate safely](https://canvas.learnwithparam.com/case.html#teammates/20) one part at a time.
 <!-- /canvas -->
 
 The chat panel is "Talk to Invoice teammate" on the right of Mission Control. A message is an inbox event, like a mail. A run answers it with the teammate's own tools and rules.
