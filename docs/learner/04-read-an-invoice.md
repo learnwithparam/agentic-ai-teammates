@@ -21,9 +21,9 @@ The stack and Langfuse are running. You can sign in to Langfuse at http://localh
 ## How it works
 
 <!-- canvas -->
-![Read the invoice in fixed steps.](../images/canvas/invoice-graph.svg)
+![Split the job into fixed steps.](../images/canvas/split-the-job-into-fixed-steps.svg)
 
-Step through [Read the invoice in fixed steps](https://canvas.learnwithparam.com/case.html#teammates/5) one part at a time.
+Step through [Split the job into fixed steps](https://canvas.learnwithparam.com/case.html#teammates/11) one part at a time.
 <!-- /canvas -->
 
 The invoice teammate is a LangGraph graph in `src/server/teammates/invoice/graph.ts`.

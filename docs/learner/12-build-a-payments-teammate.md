@@ -23,9 +23,9 @@ Copperleaf's bank details changed after its bill posted.
 ## How it works
 
 <!-- canvas -->
-![Build a payments teammate from one folder.](../images/canvas/teammate-definition.svg)
+![Let a new teammate pay bills.](../images/canvas/let-a-new-teammate-pay-bills.svg)
 
-Step through [Build a payments teammate from one folder](https://canvas.learnwithparam.com/case.html#teammates/13) one part at a time.
+Step through [Let a new teammate pay bills](https://canvas.learnwithparam.com/case.html#teammates/19) one part at a time.
 <!-- /canvas -->
 
 A teammate is one folder under `src/server/teammates/` and one name in `registry.ts`. The registry is the list of teammates.

@@ -22,9 +22,9 @@ An `EXA_API_KEY` in `.env` adds Exa as another source. Exa is a search service.
 ## How it works
 
 <!-- canvas -->
-![Add a second teammate for the news.](../images/canvas/news-job.svg)
+![Add a second teammate without copying.](../images/canvas/add-a-second-teammate-without-copying.svg)
 
-Step through [Add a second teammate for the news](https://canvas.learnwithparam.com/case.html#teammates/10) one part at a time.
+Step through [Add a second teammate without copying](https://canvas.learnwithparam.com/case.html#teammates/16) one part at a time.
 <!-- /canvas -->
 
 The news teammate is a graph in `src/server/teammates/news/graph.ts`:

@@ -21,9 +21,9 @@ The stack is running. At least one approval was decided in [Ask a person before 
 ## How it works
 
 <!-- canvas -->
-![Wake the teammate on a timer.](../images/canvas/timer.svg)
+![Remember decisions to follow up later.](../images/canvas/remember-decisions-to-follow-up-later.svg)
 
-Step through [Wake the teammate on a timer](https://canvas.learnwithparam.com/case.html#teammates/9) one part at a time.
+Step through [Remember decisions to follow up later](https://canvas.learnwithparam.com/case.html#teammates/15) one part at a time.
 <!-- /canvas -->
 
 **Timers** live in their own table, in `src/server/timers.ts`. A timer is either a schedule or a single time.

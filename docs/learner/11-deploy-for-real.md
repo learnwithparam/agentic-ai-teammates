@@ -30,9 +30,9 @@ The names are the domain itself, plus four more:
 ## How it works
 
 <!-- canvas -->
-![Deploy the teammates to a server.](../images/canvas/deploy.svg)
+![Keep it running on a server.](../images/canvas/keep-it-running-on-a-server.svg)
 
-Step through [Deploy the teammates to a server](https://canvas.learnwithparam.com/case.html#teammates/12) one part at a time.
+Step through [Keep it running on a server](https://canvas.learnwithparam.com/case.html#teammates/18) one part at a time.
 <!-- /canvas -->
 
 The `Dockerfile` builds one image. An image is a packed copy of the app that Docker can start.
