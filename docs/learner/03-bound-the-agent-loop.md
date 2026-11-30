@@ -21,9 +21,9 @@ The stack is running. At least one invoice has been through the board.
 ## How it works
 
 <!-- canvas -->
-![Stop every run inside clear limits.](../images/canvas/run-limits.svg)
+![Stop the loop before it costs too much.](../images/canvas/stop-the-loop-before-it-costs-too-much.svg)
 
-Step through [Stop every run inside clear limits](https://canvas.learnwithparam.com/case.html#teammates/4) one part at a time.
+Step through [Stop the loop before it costs too much](https://canvas.learnwithparam.com/case.html#teammates/10) one part at a time.
 <!-- /canvas -->
 
 The worker turns each claimed batch of inbox events into one run, in `src/server/run.ts`. Every run has the same shape:

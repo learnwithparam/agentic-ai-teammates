@@ -21,9 +21,9 @@ The stack from [Start the stack](00-start-the-stack.md) is running, and you are 
 ## How it works
 
 <!-- canvas -->
-![Connect the teammate to real work apps.](../images/canvas/work-apps.svg)
+![Connect the agent to real apps.](../images/canvas/connect-the-agent-to-real-apps.svg)
 
-Step through [Connect the teammate to real work apps](https://canvas.learnwithparam.com/case.html#teammates/2) one part at a time.
+Step through [Connect the agent to real apps](https://canvas.learnwithparam.com/case.html#teammates/8) one part at a time.
 <!-- /canvas -->
 
 - **LMail** (port 8801) takes real mail by SMTP on port 2525. When mail arrives in a watched mailbox, it sends a signed notice to Mission Control. The notice looks like Gmail's. It holds only the mailbox and a history number, which counts how far the mailbox has been read. The signature lets the receiver check who sent it.

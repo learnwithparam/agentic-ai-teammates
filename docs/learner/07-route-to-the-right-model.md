@@ -21,9 +21,9 @@ The stack is running, and several invoices have been through the board.
 ## How it works
 
 <!-- canvas -->
-![Send each call to the right model.](../images/canvas/model-routing.svg)
+![Send easy work to a cheaper model.](../images/canvas/send-easy-work-to-a-cheaper-model.svg)
 
-Step through [Send each call to the right model](https://canvas.learnwithparam.com/case.html#teammates/8) one part at a time.
+Step through [Send easy work to a cheaper model](https://canvas.learnwithparam.com/case.html#teammates/14) one part at a time.
 <!-- /canvas -->
 
 There are two tiers, a quick check and a deeper look. The quick check is cheaper. The deeper look is stronger and costs more.

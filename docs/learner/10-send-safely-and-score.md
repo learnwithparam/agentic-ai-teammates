@@ -21,9 +21,9 @@ The stack is running. The news edition from [Publish the morning news](09-publis
 ## How it works
 
 <!-- canvas -->
-![Send each message after the run.](../images/canvas/outbox.svg)
+![Send each message only once.](../images/canvas/send-each-message-only-once.svg)
 
-Step through [Send each message after the run](https://canvas.learnwithparam.com/case.html#teammates/11) one part at a time.
+Step through [Send each message only once](https://canvas.learnwithparam.com/case.html#teammates/17) one part at a time.
 <!-- /canvas -->
 
 A run never sends anything. Its tools write a row to the outbox, in `src/server/outbox.ts`. A row is one message waiting to go out.
