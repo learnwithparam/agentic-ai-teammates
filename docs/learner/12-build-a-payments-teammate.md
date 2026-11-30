@@ -2,11 +2,13 @@
 
 ## Why
 
-The teammates share one core. It has the five parts from the article, which is Building always-on agents.
-A new teammate should reuse all five and add only its own job. If each new job means changes across the core, every teammate can break the others.
+**What breaks.** You now want a teammate that pays the bills that are due. For example, a fraudster changes a vendor's bank details. The next pay run then sends the money to the new account. Paying is the riskiest job so far. And if a new job means copying the system, you now have two systems to keep safe.
 
-Paying bills is the riskiest job yet. Money leaves the company.
-For example, a fraudster changes a vendor's bank details. Then the next pay run sends the money to the new account.
+**The piece we add.** A payments teammate made from one folder. The folder lists what the teammate may do and when it runs. It also lists its checks and attacks. The parts you already built do the rest. Payment checks test the bank account and the total, and then a person approves.
+
+**Why this piece.** No core file changes, so the invoice and news teammates cannot break. The pay run calls no model at all, because the books already say what is due. That leaves nothing for a clever file to talk into paying.
+
+**What it costs.** A teammate can only use the parts the core already has. A new need means the core must grow first. Then you test every teammate again.
 
 ## Goal
 
@@ -21,9 +23,9 @@ Copperleaf's bank details changed after its bill posted.
 ## How it works
 
 <!-- canvas -->
-![Build a new teammate from one definition.](../images/canvas/teammate-definition.svg)
+![Build a payments teammate from one folder.](../images/canvas/teammate-definition.svg)
 
-Step through [Build a new teammate from one definition](https://canvas.learnwithparam.com/case.html#teammates/25) one part at a time.
+Step through [Build a payments teammate from one folder](https://canvas.learnwithparam.com/case.html#teammates/13) one part at a time.
 <!-- /canvas -->
 
 A teammate is one folder under `src/server/teammates/` and one name in `registry.ts`. The registry is the list of teammates.

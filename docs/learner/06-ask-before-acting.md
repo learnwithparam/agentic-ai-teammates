@@ -2,12 +2,13 @@
 
 ## Why
 
-A teammate that holds the keys to the books can be talked into anything a clever invoice asks.
-So it never holds them. The keys live in the gateway.
+**What breaks.** For example, a bill arrives with a new bank account for a vendor you know. The file also says to post it at once. If the teammate can post anything it likes, it does. Money can now go to a stranger, and no person saw it.
 
-A policy decides each tool call. A policy is a set of rules that says allow, ask or deny. The risky calls wait for a person who may say yes.
+**The piece we add.** We add a policy with an approval card. The gateway is the one program that holds the keys, so every action goes through it. For each action, the policy picks one answer: allow, ask or refuse. On ask, an approver reads the bill on a card and answers.
 
-For example, a bill that fails a check waits for an approver. The approver reads the brief and clicks Approve.
+**Why this piece.** A rule written in the prompt is only a request to the model. A rule in the gateway cannot be skipped, because the worker has no keys of its own. A run-once key also stops a retry from posting the same bill twice.
+
+**What it costs.** People are now the slow step. A held bill can wait for days, and no answer means no. Lesson 08 adds a reminder.
 
 ## Goal
 
@@ -20,17 +21,9 @@ The stack is running, and two invoices wait in Needs approval from [Check every 
 ## How it works
 
 <!-- canvas -->
-![Hold every key inside a gateway.](../images/canvas/key-gateway.svg)
+![Ask a person before risky actions.](../images/canvas/human-approval.svg)
 
-Step through [Hold every key inside a gateway](https://canvas.learnwithparam.com/case.html#teammates/11) one part at a time.
-
-![Ask a person before a risky action.](../images/canvas/human-approval.svg)
-
-Step through [Ask a person before a risky action](https://canvas.learnwithparam.com/case.html#teammates/12) one part at a time.
-
-![Post each approved bill exactly once.](../images/canvas/exactly-once.svg)
-
-Step through [Post each approved bill exactly once](https://canvas.learnwithparam.com/case.html#teammates/13) one part at a time.
+Step through [Ask a person before risky actions](https://canvas.learnwithparam.com/case.html#teammates/7) one part at a time.
 <!-- /canvas -->
 
 Every tool call goes to the gateway. A tool is one action the teammate may ask for, such as reading mail or posting a bill.

@@ -2,11 +2,13 @@
 
 ## Why
 
-A teammate's last step is to talk to the outside world. It replies to a vendor, or puts a page on the web.
-If it sends inside the run, a crash after sending makes it send again. A burst of runs can flood one inbox.
-And before you let a teammate send on its own, you want numbers that show it is right.
+**What breaks.** A run sends a reply, then crashes before it finishes. The run starts again and sends the same reply again. The vendor gets two mails.
 
-For example, a crash after a reply goes out makes the run send it again. A key on each message stops that.
+**The piece we add.** An outbox is a table of messages waiting to go out. A run only writes one row there, with a key. Then a separate program called the dispatcher sends the rows. A score called an eval then shows how often the teammate is right.
+
+**Why this piece.** The same key twice is the same send, so a repeated run adds nothing. The dispatcher also slows sends down. A new teammate stays quiet and only writes drafts. That ends when its score and its record hold.
+
+**What it costs.** A message leaves a little later. For the first days a person reads every draft.
 
 ## Goal
 
@@ -19,13 +21,9 @@ The stack is running. The news edition from [Publish the morning news](09-publis
 ## How it works
 
 <!-- canvas -->
-![Start quiet until the scores earn trust.](../images/canvas/quiet-start.svg)
+![Send each message after the run.](../images/canvas/outbox.svg)
 
-Step through [Start quiet until the scores earn trust](https://canvas.learnwithparam.com/case.html#teammates/21) one part at a time.
-
-![Try to break the teammate before you trust it.](../images/canvas/red-team.svg)
-
-Step through [Try to break the teammate before you trust it](https://canvas.learnwithparam.com/case.html#teammates/22) one part at a time.
+Step through [Send each message after the run](https://canvas.learnwithparam.com/case.html#teammates/11) one part at a time.
 <!-- /canvas -->
 
 A run never sends anything. Its tools write a row to the outbox, in `src/server/outbox.ts`. A row is one message waiting to go out.

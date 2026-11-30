@@ -2,11 +2,13 @@
 
 ## Why
 
-A news teammate that writes its own summaries can invent a story. It can also link to a page that no source gave.
-Once that is published, people share it.
-So the model picks and writes, but plain code decides whether a card may go out. A card is one story on the news page.
+**What breaks.** A model writes the news and publishes it. It invents a story and links to a page that no source gave. People share it before anyone checks.
 
-For example, a card that links to a page no source gave is refused. Nobody sees it.
+**The piece we add.** A second teammate in fixed steps. Code collects stories and removes repeats, and a model picks a few and writes one card for each. A card is one story on the news page.
+
+**Why this piece.** Code checks that each card links to a story a source gave that day. The new teammate reuses the invoice one's inbox, worker and gateway. You do not build the system twice. For example, a card with a made-up link is refused.
+
+**What it costs.** A good story from outside the sources is left out. A new teammate starts quiet: its edition waits as a draft until a person releases it.
 
 ## Goal
 
@@ -20,13 +22,9 @@ An `EXA_API_KEY` in `.env` adds Exa as another source. Exa is a search service.
 ## How it works
 
 <!-- canvas -->
-![Send messages through an outbox after the run.](../images/canvas/outbox.svg)
+![Add a second teammate for the news.](../images/canvas/news-job.svg)
 
-Step through [Send messages through an outbox after the run](https://canvas.learnwithparam.com/case.html#teammates/20) one part at a time.
-
-![Build a new teammate from one definition.](../images/canvas/teammate-definition.svg)
-
-Step through [Build a new teammate from one definition](https://canvas.learnwithparam.com/case.html#teammates/25) one part at a time.
+Step through [Add a second teammate for the news](https://canvas.learnwithparam.com/case.html#teammates/10) one part at a time.
 <!-- /canvas -->
 
 The news teammate is a graph in `src/server/teammates/news/graph.ts`:

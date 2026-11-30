@@ -2,13 +2,13 @@
 
 ## Why
 
-A model reads an invoice well, but it should not decide whether to pay it.
+**What breaks.** A model reads a bill and posts it. The vendor's bank account has changed, and nobody looks. The money is now due to go to a stranger.
 
-A company often loses money in the same few ways. A bank account changes. A total is wrong. An invoice arrives twice.
+**The piece we add.** One function in plain code. It compares the bill with the books. It returns a list of reasons to hold it. For example, a changed bank is one reason. No model takes part.
 
-Each of those is a fact you can check in code. The check runs every time, with no model involved.
+**Why this piece.** A model can be wrong about sums and bank numbers, and code is not. The worker runs the checks, and the gateway runs them again before it posts. The gateway is the one program that holds the app keys.
 
-For example, a vendor's bank account changes. The bill then waits for a person. The code finds the change, not the model.
+**What it costs.** Code only catches what you wrote a rule for. A new kind of fraud needs a new rule.
 
 ## Goal
 
@@ -21,9 +21,9 @@ The stack is running. You have seen one invoice go through in [Read an invoice w
 ## How it works
 
 <!-- canvas -->
-![Check each invoice in plain code before it posts.](../images/canvas/code-check.svg)
+![Check the facts in plain code.](../images/canvas/code-check.svg)
 
-Step through [Check each invoice in plain code before it posts](https://canvas.learnwithparam.com/case.html#teammates/10) one part at a time.
+Step through [Check the facts in plain code](https://canvas.learnwithparam.com/case.html#teammates/6) one part at a time.
 <!-- /canvas -->
 
 `checkInvoice` in `src/server/checks.ts` is a plain function.

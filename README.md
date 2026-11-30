@@ -31,31 +31,31 @@ The design follows the five parts of [Building always-on agents](https://claude.
 Nothing here is a stand-in. Every model call is real, and every service is the one you deploy.
 
 <!-- canvas -->
-![Follow one invoice email through the whole system.](docs/images/canvas/teammates-whole-map.svg)
+![See the whole teammate system.](docs/images/canvas/teammates-whole-map.svg)
 
-Step through [Follow one invoice email through the whole system](https://canvas.learnwithparam.com/case.html#teammates/33) one part at a time.
+Step through [See the whole teammate system](https://canvas.learnwithparam.com/case.html#teammates/15) one part at a time.
 <!-- /canvas -->
 
 ## Lessons
 
 Every lesson runs on `main` with the stack up. You read the files and run the real flow. Then you remove one named guard. A guard is a line of code that refuses a bad action. Watch its test fail, then put the guard back.
 
-| What you can do after it |
-| --- |
-| [Start the stack](./docs/learner/00-start-the-stack.md) |
-| [Meet the apps your teammates work in](./docs/learner/01-meet-the-world.md) |
-| [Catch every event in a durable inbox](./docs/learner/02-catch-every-event.md) |
-| [Bound the agent loop](./docs/learner/03-bound-the-agent-loop.md) |
-| [Read an invoice with a graph you can trace](./docs/learner/04-read-an-invoice.md) |
-| [Check every invoice before it posts](./docs/learner/05-check-before-you-post.md) |
-| [Ask a person before a risky action](./docs/learner/06-ask-before-acting.md) |
-| [Route each call to the right model](./docs/learner/07-route-to-the-right-model.md) |
-| [Follow up on time and remember what people decided](./docs/learner/08-remember-and-follow-up.md) |
-| [Publish the morning news](./docs/learner/09-publish-the-morning-news.md) |
-| [Send safely, then score the teammate](./docs/learner/10-send-safely-and-score.md) |
-| [Deploy the teammates to a server](./docs/learner/11-deploy-for-real.md) |
-| [Build a payments teammate from one definition](./docs/learner/12-build-a-payments-teammate.md) |
-| [Talk to a teammate and hand it work](./docs/learner/13-talk-to-a-teammate.md) |
+| What you can do after it | The problem it solves |
+| --- | --- |
+| [Start the stack](./docs/learner/00-start-the-stack.md) | Bills pile up, and a missing key shows up at night |
+| [Meet the apps your teammates work in](./docs/learner/01-meet-the-world.md) | A fake inbox proves nothing |
+| [Catch every event in a durable inbox](./docs/learner/02-catch-every-event.md) | A slow model or a crash loses a bill |
+| [Bound the agent loop](./docs/learner/03-bound-the-agent-loop.md) | A confused loop spends all night |
+| [Read an invoice with a graph you can trace](./docs/learner/04-read-an-invoice.md) | One long prompt hides what broke |
+| [Check every invoice before it posts](./docs/learner/05-check-before-you-post.md) | A model should not decide to pay |
+| [Ask a person before a risky action](./docs/learner/06-ask-before-acting.md) | A new bank account gets paid unseen |
+| [Route each call to the right model](./docs/learner/07-route-to-the-right-model.md) | The strongest model on every bill costs too much |
+| [Follow up on time and remember what people decided](./docs/learner/08-remember-and-follow-up.md) | A held bill is forgotten |
+| [Publish the morning news](./docs/learner/09-publish-the-morning-news.md) | A made-up story spreads once it is public |
+| [Send safely, then score the teammate](./docs/learner/10-send-safely-and-score.md) | A crash after a send sends again |
+| [Deploy the teammates to a server](./docs/learner/11-deploy-for-real.md) | A laptop sleeps |
+| [Build a payments teammate from one definition](./docs/learner/12-build-a-payments-teammate.md) | A second teammate should not mean a second system |
+| [Talk to a teammate and hand it work](./docs/learner/13-talk-to-a-teammate.md) | A mail can pretend to be a person asking |
 
 ## Start
 
@@ -108,7 +108,7 @@ Mission Control reaches them only through their APIs, with keys that `npm run se
 
 ## Start Mission Control
 
-Mission Control is five processes. Start each in its own terminal:
+Mission Control is five processes. Each has one job, so one can stop or restart without the others. Start each in its own terminal:
 
 ```bash
 npm run gateway
@@ -118,11 +118,11 @@ npm run dispatcher
 npm run web
 ```
 
-- **The gateway** holds every key. It routes each model call, checks each tool call and keeps the spend.
-- **The worker** wakes on each new inbox event and runs the teammate. It holds no key.
-- **The scheduler** turns timers into inbox events. A reminder fires when an approval waits a day. A summary goes out at six on working evenings.
-- **The dispatcher** sends what the outbox holds. It spaces out sends and retries the ones that can work later.
-- **The web process** (http://localhost:8790) takes the apps' signed notices and serves the board.
+- **The gateway** holds every key, so the part that reads outside text never does. It routes each model call, checks each tool call and keeps the spend.
+- **The worker** runs the teammate on each new inbox event. No web request waits for a model. The worker holds no app key.
+- **The scheduler** turns timers into inbox events, so a waiting bill is not forgotten. A reminder fires when an approval waits a day. A summary goes out at six on working evenings.
+- **The dispatcher** sends what the outbox holds, so a crashed run never sends twice. It spaces out sends and retries the ones that can work later.
+- **The web process** (http://localhost:8790) is where people and apps arrive. It takes the apps' signed notices and serves the board.
 
 ## Send the company some invoices
 
@@ -149,7 +149,9 @@ It empties every teammate's work:
 - timers and chats
 - memory
 - mail and files
-- bills Then it puts back the seed data and sends six invoices. Two post and are due soon, so the invoice teammate asks the payments teammate to pay them. One waits for you. One has new bank details. One tries to give the teammate orders.
+- bills
+
+Then it puts back the seed data and sends six invoices. Two post and are due soon, so the invoice teammate asks the payments teammate to pay them. One waits for you. One has new bank details. One tries to give the teammate orders.
 
 Sign-ins and members stay. So do the mailboxes. Nothing needs a restart.
 

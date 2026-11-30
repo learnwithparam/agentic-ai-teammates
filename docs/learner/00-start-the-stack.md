@@ -2,10 +2,13 @@
 
 ## Why
 
-A teammate that works all day runs as several processes. Each process needs its own settings.
-If a key is missing, you want to know at startup. You do not want to find out at three in the morning, on the first invoice.
+**What breaks.** A company gets bills as files, all day and all night. A person has to open each one, check it against the books and type it in. A wrong bank number sends money to a stranger.
 
-For example, a gateway with no `OPENROUTER_API_KEY` must stop at once and say which setting is missing.
+**The piece we add.** A teammate is a program that does this job. This lesson starts what it runs on. That is the apps, a database and sign-in. It is also a few processes. A process is one running program with its own settings.
+
+**Why this piece.** Each process checks its settings as it starts. For example, a gateway with no model key stops at once and names the missing setting. Without that check, you find out when the first bill arrives at night.
+
+**What it costs.** Many parts must run before the first bill can move. One setup command writes the secrets and starts the parts, so you do not type them.
 
 ## Goal
 
@@ -19,9 +22,9 @@ OpenRouter is the service that runs the AI models. You get a key from it.
 ## How it works
 
 <!-- canvas -->
-![Meet the apps the teammate works in.](../images/canvas/work-apps.svg)
+![Follow one bill through the invoice teammate.](../images/canvas/startup-check.svg)
 
-Step through [Meet the apps the teammate works in](https://canvas.learnwithparam.com/case.html#teammates/2) one part at a time.
+Step through [Follow one bill through the invoice teammate](https://canvas.learnwithparam.com/case.html#teammates/1) one part at a time.
 <!-- /canvas -->
 
 `npm run setup` writes fresh secrets into `.env`. It also starts Postgres and Keycloak. It also starts OpenFGA and MinIO.

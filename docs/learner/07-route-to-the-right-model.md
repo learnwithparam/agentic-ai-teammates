@@ -2,12 +2,13 @@
 
 ## Why
 
-A teammate that reads every invoice with the strongest model pays for it on every invoice. The strongest model costs the most per call.
+**What breaks.** Every call goes to the strongest model, so every bill pays the highest price. Send every call to the cheapest one instead, and it misses the risky bill.
 
-A teammate that uses only the cheapest model saves money, but it misses the invoice that matters.
-Routing sends each call to the cheapest model that can do the job. It steps up to a stronger model when that fails. It stops and asks a person when the budget is gone.
+**The piece we add.** A router: plain code that picks a quick model or a deep one for each call. It looks at the kind of task, its risk and the money left today.
 
-For example, an extract call that returns broken output goes to the stronger model and tries again.
+**Why this piece.** Easy work stays cheap. A broken answer on the quick model is tried again on the deep one. For example, broken output from a read goes to the deep model. When the day's money is gone, a person takes over.
+
+**What it costs.** You must test each kind of task before you trust the quick model with it.
 
 ## Goal
 
@@ -20,9 +21,9 @@ The stack is running, and several invoices have been through the board.
 ## How it works
 
 <!-- canvas -->
-![Route each call to the right model.](../images/canvas/model-routing.svg)
+![Send each call to the right model.](../images/canvas/model-routing.svg)
 
-Step through [Route each call to the right model](https://canvas.learnwithparam.com/case.html#teammates/15) one part at a time.
+Step through [Send each call to the right model](https://canvas.learnwithparam.com/case.html#teammates/8) one part at a time.
 <!-- /canvas -->
 
 There are two tiers, a quick check and a deeper look. The quick check is cheaper. The deeper look is stronger and costs more.

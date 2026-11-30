@@ -2,10 +2,13 @@
 
 ## Why
 
-An approval that nobody answers sits there for a week. The vendor waits for its money.
-An always-on teammate needs a clock it can trust, and a memory that outlives every run.
+**What breaks.** A held bill waits on a card, and nobody answers. Nothing wakes the teammate, and the vendor waits for money. Next month it asks the same question as if it were new.
 
-For example, last month the approver said yes to a vendor's new bank account. A teammate that forgets this asks again.
+**The piece we add.** A scheduler and a notes file. The scheduler is a clock that writes each due timer into the inbox once. The notes record what people decided about each vendor.
+
+**Why this piece.** A timer is just one more event, so the same worker handles it. The next doubtful bill reads the vendor's note before it asks a person.
+
+**What it costs.** A note keeps only its newest lines. A scheduler that was down runs each missed job only once.
 
 ## Goal
 
@@ -20,15 +23,7 @@ The stack is running. At least one approval was decided in [Ask a person before 
 <!-- canvas -->
 ![Wake the teammate on a timer.](../images/canvas/timer.svg)
 
-Step through [Wake the teammate on a timer](https://canvas.learnwithparam.com/case.html#teammates/4) one part at a time.
-
-![Keep memory as plain notes.](../images/canvas/plain-notes.svg)
-
-Step through [Keep memory as plain notes](https://canvas.learnwithparam.com/case.html#teammates/17) one part at a time.
-
-![Decide what the teammate remembers.](../images/canvas/memory-choice.svg)
-
-Step through [Decide what the teammate remembers](https://canvas.learnwithparam.com/case.html#teammates/19) one part at a time.
+Step through [Wake the teammate on a timer](https://canvas.learnwithparam.com/case.html#teammates/9) one part at a time.
 <!-- /canvas -->
 
 **Timers** live in their own table, in `src/server/timers.ts`. A timer is either a schedule or a single time.

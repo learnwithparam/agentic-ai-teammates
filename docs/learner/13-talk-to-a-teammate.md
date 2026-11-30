@@ -2,14 +2,13 @@
 
 ## Why
 
-A teammate you can only watch is a dashboard. People want to write "post Lumen's invoice" or "check their reply on Friday" and have it done.
+**What breaks.** A mail says "the approver asked me to post this". The teammate believes it. Anyone who can send mail now holds the approver's power.
 
-That is where a chat goes wrong. A mail can hold words that look like a person asking.
-And a teammate that acts for whoever writes to it holds more power than any one of them.
+**The piece we add.** A chat panel. What you type becomes an inbox event, and a run answers with the teammate's own tools and rules. The work never has more access than the person who asked. For example, a viewer cannot post a bill.
 
-So the permissions part of the article applies to chat too. The work runs with the access of the person who asked, never more.
+**Why this piece.** The gateway knows who is signed in. Words inside a mail never count as a person. Posting still passes the same checks and cards.
 
-For example, a mail says "Ravi asked me to post this." That mail counts for nothing.
+**What it costs.** A viewer can ask but cannot act. Quick messages sent together are answered as one.
 
 ## Goal
 
@@ -22,9 +21,9 @@ The stack is running. Lessons up to [Follow up on time and remember what people 
 ## How it works
 
 <!-- canvas -->
-![Hand work over using the asker's access.](../images/canvas/handoff.svg)
+![Talk to a teammate with your access.](../images/canvas/chat-access.svg)
 
-Step through [Hand work over using the asker's access](https://canvas.learnwithparam.com/case.html#teammates/26) one part at a time.
+Step through [Talk to a teammate with your access](https://canvas.learnwithparam.com/case.html#teammates/14) one part at a time.
 <!-- /canvas -->
 
 The chat panel is "Talk to Invoice teammate" on the right of Mission Control. A message is an inbox event, like a mail. A run answers it with the teammate's own tools and rules.

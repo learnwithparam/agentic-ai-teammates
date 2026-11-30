@@ -2,13 +2,13 @@
 
 ## Why
 
-A teammate is only as real as the tools it works in.
-If it works against a fake inbox, every lesson after this one proves nothing.
+**What breaks.** A teammate tested on a fake inbox looks fine. A real app can drop an answer, and then the same bill is sent twice. The books now hold two bills.
 
-Here, three real apps handle mail. They also handle files and books. Each one has its own database, sign-in and API.
-An API is the set of web addresses a program calls to read or change data.
+**The piece we add.** Three real apps. LMail holds the mail, LDrive holds the files and QuirkBooks holds the books. Each has its own database, sign-in and API. An API is the set of web addresses a program calls to read or change data.
 
-For example, LMail takes a real email over SMTP. SMTP is the standard protocol that mail programs use to send mail.
+**Why this piece.** The teammate meets the same sign-in, limits and failures that real apps have. It labels each bill it sends, so a repeat with the same label finds the first answer. For example, a resent bill is not entered twice.
+
+**What it costs.** You now run more programs, and each needs its own settings and keys. Setup writes those for you.
 
 ## Goal
 
@@ -21,9 +21,9 @@ The stack from [Start the stack](00-start-the-stack.md) is running, and you are 
 ## How it works
 
 <!-- canvas -->
-![Meet the apps the teammate works in.](../images/canvas/work-apps.svg)
+![Connect the teammate to real work apps.](../images/canvas/work-apps.svg)
 
-Step through [Meet the apps the teammate works in](https://canvas.learnwithparam.com/case.html#teammates/2) one part at a time.
+Step through [Connect the teammate to real work apps](https://canvas.learnwithparam.com/case.html#teammates/2) one part at a time.
 <!-- /canvas -->
 
 - **LMail** (port 8801) takes real mail by SMTP on port 2525. When mail arrives in a watched mailbox, it sends a signed notice to Mission Control. The notice looks like Gmail's. It holds only the mailbox and a history number, which counts how far the mailbox has been read. The signature lets the receiver check who sent it.

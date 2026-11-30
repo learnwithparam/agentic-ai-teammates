@@ -2,14 +2,13 @@
 
 ## Why
 
-On a laptop, the teammates sleep when the lid closes. An always-on teammate needs a machine that stays on.
+**What breaks.** You close the laptop lid, and the teammates stop. A bill arrives at night, and nothing reads it.
 
-A real company's invoices also arrive in a real inbox, not the workshop's own.
+**The piece we add.** A server that stays on. An image is a packed copy of the app. It starts once for each process. Caddy is the only open port: it handles https and passes each name to its process.
 
-Moving to a server changes the addresses people open. Sign-in, the apps' notices and the board must all move to the new addresses.
-If one address stays behind, notices go to a port that nobody listens on. The work is then lost, and nothing reports it.
+**Why this piece.** Each process stays small and restarts on its own. A real company's mail can now reach the teammate at any hour.
 
-For example, the apps still send notices to your laptop. The server never hears about an invoice.
+**What it costs.** Every address changes: sign-in, the board and the apps' notices. For example, the apps may still send notices to your laptop. Nothing reports that the server never heard.
 
 ## Goal
 
@@ -31,13 +30,9 @@ The names are the domain itself, plus four more:
 ## How it works
 
 <!-- canvas -->
-![Keep every teammate on one database.](../images/canvas/one-database.svg)
-
-Step through [Keep every teammate on one database](https://canvas.learnwithparam.com/case.html#teammates/31) one part at a time.
-
 ![Deploy the teammates to a server.](../images/canvas/deploy.svg)
 
-Step through [Deploy the teammates to a server](https://canvas.learnwithparam.com/case.html#teammates/32) one part at a time.
+Step through [Deploy the teammates to a server](https://canvas.learnwithparam.com/case.html#teammates/12) one part at a time.
 <!-- /canvas -->
 
 The `Dockerfile` builds one image. An image is a packed copy of the app that Docker can start.

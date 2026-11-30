@@ -2,12 +2,13 @@
 
 ## Why
 
-A model in a loop can keep asking for one more look. An agent loop is the cycle where a model asks for a tool, then reads the result.
-Left alone, a confused run uses tokens all night and still ends with no answer. A token is a small piece of text. Models charge for each token they read and write.
+**What breaks.** A model can keep asking for one more look. Nothing stops it, so a confused run spends money all night and still has no answer.
 
-A teammate that runs while nobody watches needs hard limits. When it hits one, it hands the work to a person.
+**The piece we add.** An agent loop with limits. The model asks for a tool, our code runs it and sends the result back. Code counts the tool steps, the tokens and the money. A token is a small piece of text that the model charges for.
 
-For example, a run that keeps reading the same invoice stops after eight tool steps. Then a person takes over.
+**Why this piece.** The model only asks, and our code does every call. Because code does the counting, the model cannot talk its way past a limit. For example, a run stuck reading one bill is stopped.
+
+**What it costs.** A hard job can reach a limit while it is still on track. It then goes to a person and does not retry on its own.
 
 ## Goal
 
@@ -22,7 +23,7 @@ The stack is running. At least one invoice has been through the board.
 <!-- canvas -->
 ![Stop every run inside clear limits.](../images/canvas/run-limits.svg)
 
-Step through [Stop every run inside clear limits](https://canvas.learnwithparam.com/case.html#teammates/5) one part at a time.
+Step through [Stop every run inside clear limits](https://canvas.learnwithparam.com/case.html#teammates/4) one part at a time.
 <!-- /canvas -->
 
 The worker turns each claimed batch of inbox events into one run, in `src/server/run.ts`. Every run has the same shape:

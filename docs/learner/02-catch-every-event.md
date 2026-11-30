@@ -2,13 +2,13 @@
 
 ## Why
 
-Mail and file notices arrive whenever they like.
-Say the handler runs the teammate inside the request. A slow model call times out the sender, so the sender tries again.
-If the process dies in the middle of the run, the event is gone. A process is a running program.
+**What breaks.** A vendor sends a bill, and LMail sends the teammate a notice. Say we do the work right inside that web request. The model is slow, so LMail gives up waiting and sends the notice again. Then the program dies halfway. The notice is gone, and nobody knows the bill came in.
 
-An always-on teammate needs a safe place to keep each event until the work is done. Durable means the event survives a crash.
+**The piece we add.** An inbox is a table that keeps one row for each notice. A webhook is the web address LMail calls with the notice. It checks who sent the notice. Then it saves the row and answers at once. The worker is a separate program that does the work later.
 
-For example, an invoice notice arrives while the model is slow. The notice waits in the inbox, so it is not lost.
+**Why this piece.** Saving a row takes very little time, so the sender never waits on the model. A repeated notice finds the row it already made. A notice with a bad signature is turned away, so a stranger cannot fake a bill.
+
+**What it costs.** The bill is handled a little later, not inside the request. A worker can die halfway, and then another worker takes the same rows again. So later lessons make each action safe to repeat.
 
 ## Goal
 
@@ -21,9 +21,9 @@ The stack is running. You have sent at least one invoice in [Meet the apps your 
 ## How it works
 
 <!-- canvas -->
-![Save each event in an inbox before any work.](../images/canvas/durable-inbox.svg)
+![Save each event before any work.](../images/canvas/durable-inbox.svg)
 
-Step through [Save each event in an inbox before any work](https://canvas.learnwithparam.com/case.html#teammates/3) one part at a time.
+Step through [Save each event before any work](https://canvas.learnwithparam.com/case.html#teammates/3) one part at a time.
 <!-- /canvas -->
 
 The webhook handler in `src/server/hooks.ts` receives each notice. A webhook is a message that one app sends to another over the web when something happens.

@@ -1,5 +1,7 @@
 # Define a teammate
 
+The first teammate needs a whole system around it. A second one must not mean building all of that again. So a teammate is only its job, and the core brings the rest.
+
 A teammate is one folder under `src/server/teammates/` and one name in `registry.ts`. The core reads its definition and wires the rest. No core file changes.
 
 Some words on this page:
@@ -8,6 +10,10 @@ Some words on this page:
 - **Gateway** is the process that holds the keys and checks each tool call.
 - **Eval** is a scored test of the teammate's answers.
 - **Attack** is a test that tries to make the teammate do something it must not.
+- **Standing rule** is a rule the teammate keeps on every run, whatever the mail says.
+- **Classify** means sorting each tool call into allow, ask or refuse.
+- **Graph thread** is the saved state of one run, so it can stop and go on later.
+- **Scripted gateway** is a fake gateway in tests that gives set answers, with no model.
 
 Start one with the scaffolder:
 

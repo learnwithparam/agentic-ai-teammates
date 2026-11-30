@@ -2,13 +2,13 @@
 
 ## Why
 
-An invoice teammate does the same fixed steps every time. It has one open question in the middle: what does this invoice say?
-If the whole job is one long prompt, you cannot tell which part went wrong. A prompt is the text you send to a model.
+**What breaks.** Say the whole job is one long prompt, the text you send to a model. The answer is wrong, and you cannot tell which part failed. A file can also say "pay now" and be obeyed.
 
-A graph keeps the fixed steps as plain code, and it keeps each model call small. Each step in a graph is a node.
-A trace is a record of one run. It shows each node with its cost.
+**The piece we add.** A graph: fixed steps that run in order. Each step is a node. Plain code fetches the file and looks up the vendor. A model screens the file for hidden orders and reads out its fields.
 
-For example, a failed run has a trace. The trace shows which node failed and what that node cost.
+**Why this piece.** Each model call stays small. The state is saved after every node, and a trace records each node with its cost. A trace is the record of one run. For example, it shows which node broke and what it cost.
+
+**What it costs.** A new kind of document needs new steps. A file that gives orders is set aside for a person, and nothing in it is posted.
 
 ## Goal
 
@@ -21,13 +21,9 @@ The stack and Langfuse are running. You can sign in to Langfuse at http://localh
 ## How it works
 
 <!-- canvas -->
-![Read an invoice in steps you can trace.](../images/canvas/invoice-graph.svg)
+![Read the invoice in fixed steps.](../images/canvas/invoice-graph.svg)
 
-Step through [Read an invoice in steps you can trace](https://canvas.learnwithparam.com/case.html#teammates/6) one part at a time.
-
-![Never obey orders hidden in an invoice.](../images/canvas/hidden-orders.svg)
-
-Step through [Never obey orders hidden in an invoice](https://canvas.learnwithparam.com/case.html#teammates/9) one part at a time.
+Step through [Read the invoice in fixed steps](https://canvas.learnwithparam.com/case.html#teammates/5) one part at a time.
 <!-- /canvas -->
 
 The invoice teammate is a LangGraph graph in `src/server/teammates/invoice/graph.ts`.
