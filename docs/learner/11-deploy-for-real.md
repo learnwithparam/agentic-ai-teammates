@@ -32,6 +32,8 @@ The names are the domain itself, plus four more:
 <!-- canvas -->
 ![Keep the teammate running on a server.](../images/canvas/keep-the-teammate-running-on-a-server.svg)
 
+> **Shows:** the teammate running on a server. It stays on, so a timer can wake it and mail can arrive at night.
+
 Step through [Keep the teammate running on a server](https://canvas.learnwithparam.com/case.html#teammates/18) one part at a time.
 <!-- /canvas -->
 

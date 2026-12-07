@@ -23,6 +23,8 @@ The stack is running, and several invoices have been through the board.
 <!-- canvas -->
 ![Send easy work to a cheaper model.](../images/canvas/send-easy-work-to-a-cheaper-model.svg)
 
+> **Shows:** model routing. Code picks the model for each task, so easy work goes to a cheaper one.
+
 Step through [Send easy work to a cheaper model](https://canvas.learnwithparam.com/case.html#teammates/14) one part at a time.
 <!-- /canvas -->
 
@@ -66,6 +68,8 @@ sequenceDiagram
 Open Spend in Mission Control. It shows each teammate's cost per day against its budget.
 
 ![Spend per teammate](../images/mc-spend.png)
+
+> **Shows:** spend per teammate.
 
 Score the three setups on all fifteen invoice cases, with real model calls:
 

@@ -25,6 +25,8 @@ Copperleaf's bank details changed after its bill posted.
 <!-- canvas -->
 ![Let a new teammate pay bills.](../images/canvas/let-a-new-teammate-pay-bills.svg)
 
+> **Shows:** a payments teammate that wakes on pay day.
+
 Step through [Let a new teammate pay bills](https://canvas.learnwithparam.com/case.html#teammates/19) one part at a time.
 <!-- /canvas -->
 
@@ -84,6 +86,8 @@ The ask moves no money. Payments starts the day's pay run and checks every bill 
 Paying records the payment in QuirkBooks. No bank money moves in this workshop.
 
 ![The pay run card after the invoice teammate's ask](../images/mc-pay-run.png)
+
+> **Shows:** the pay run card after the invoice teammate's ask.
 
 ## Run it
 

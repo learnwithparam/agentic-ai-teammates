@@ -23,6 +23,8 @@ The stack is running. Lessons up to [Follow up on time and remember what people 
 <!-- canvas -->
 ![Talk to a teammate safely.](../images/canvas/talk-to-a-teammate-safely.svg)
 
+> **Shows:** a signed-in person's message in a chat panel.
+
 Step through [Talk to a teammate safely](https://canvas.learnwithparam.com/case.html#teammates/20) one part at a time.
 <!-- /canvas -->
 

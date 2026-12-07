@@ -23,6 +23,8 @@ The stack and Langfuse are running. You can sign in to Langfuse at http://localh
 <!-- canvas -->
 ![Split the job into fixed steps.](../images/canvas/split-the-job-into-fixed-steps.svg)
 
+> **Shows:** one invoice job split into four steps. A teammate reads it and looks it up. Another checks it and enters it.
+
 Step through [Split the job into fixed steps](https://canvas.learnwithparam.com/case.html#teammates/11) one part at a time.
 <!-- /canvas -->
 
@@ -79,6 +81,8 @@ Expect: the card moves through Inbox, Working and Done on the board.
 Open the card to see each node in the drawer.
 
 ![The run drawer](../images/mc-run.png)
+
+> **Shows:** the run drawer.
 
 Then open Langfuse at http://localhost:3100 and pick the newest trace.
 It holds the run. It holds each model call, with its tokens and cost. It also holds each tool call. All of them sit under one root, which is the top item of the trace.

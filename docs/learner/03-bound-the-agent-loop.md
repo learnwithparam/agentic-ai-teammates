@@ -23,6 +23,8 @@ The stack is running. At least one invoice has been through the board.
 <!-- canvas -->
 ![Stop the loop before it costs too much.](../images/canvas/stop-the-loop-before-it-costs-too-much.svg)
 
+> **Shows:** the harness around the agent loop. The harness puts our rules around the model. When the loop runs too long, it stops and hands the case on.
+
 Step through [Stop the loop before it costs too much](https://canvas.learnwithparam.com/case.html#teammates/10) one part at a time.
 <!-- /canvas -->
 
@@ -84,6 +86,8 @@ Open the card when it reaches Needs approval.
 The drawer shows each step. It shows the tools the run read, and how the run ended.
 
 ![The run drawer](../images/mc-run.png)
+
+> **Shows:** the run drawer.
 
 At the bottom of the drawer, ask the teammate "Which purchase order does this invoice belong to?".
 The answer comes from the same loop, with the same caps.

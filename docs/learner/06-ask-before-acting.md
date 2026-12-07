@@ -23,6 +23,8 @@ The stack is running, and two invoices wait in Needs approval from [Check every 
 <!-- canvas -->
 ![Ask a person before a risky action.](../images/canvas/ask-a-person-before-a-risky-action.svg)
 
+> **Shows:** a fake bill tells the agent to pay now, and an approver stops it.
+
 Step through [Ask a person before a risky action](https://canvas.learnwithparam.com/case.html#teammates/13) one part at a time.
 <!-- /canvas -->
 
@@ -82,6 +84,8 @@ Sign in as the viewer (`mei@bramble.example`) in a private window. The viewer se
 Open Settings as the admin. Each tool shows its default, and you can set a standing rule for it.
 
 ![Settings with tool rules](../images/mc-settings.png)
+
+> **Shows:** settings with tool rules.
 
 ## Break it
 

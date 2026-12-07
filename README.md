@@ -33,6 +33,8 @@ Nothing here is a stand-in. Every model call is real, and every service is the o
 <!-- canvas -->
 ![See what runs inside the core.](docs/images/canvas/see-what-runs-inside-the-core.svg)
 
+> **Shows:** what runs inside the core. The runtime keeps working while you are away. It saves work and wakes the agent when a timer is due.
+
 Step through [See what runs inside the core](https://canvas.learnwithparam.com/case.html#teammates/21) one part at a time.
 <!-- /canvas -->
 
