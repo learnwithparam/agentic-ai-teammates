@@ -1,24 +1,14 @@
 # Send safely, then score the teammate
 
-## Why
+## 1. Hook & Goal
 
-**What breaks.** A run sends a reply, then crashes before it finishes. The run starts again and sends the same reply again. The vendor gets two mails.
+**The problem:** A teammate that sends from day one can send a wrong message before anyone trusts it. You would learn it when a vendor replies. The teammate must start quiet and earn the right to send, with a score that proves it.
 
-**The piece we add.** An outbox is a table of messages waiting to go out. A run only writes one row there, with a key. Then a separate program called the dispatcher sends the rows. A score called an eval then shows how often the teammate is right.
+**Your goal:** You release a quiet teammate's draft and see the dispatcher pace and retry. Then you run the invoice scoreboard.
 
-**Why this piece.** The same key twice is the same send, so a repeated run adds nothing. The dispatcher also slows sends down. A new teammate stays quiet and only writes drafts. That ends when its score and its record hold.
+**Before you start:** The stack is running. The news edition from [Publish the morning news](09-publish-the-morning-news.md) went through the outbox.
 
-**What it costs.** A message leaves a little later. For the first days a person reads every draft.
-
-## Goal
-
-You release a quiet teammate's draft and see the dispatcher pace and retry. Then you run the invoice scoreboard.
-
-## Starting point
-
-The stack is running. The news edition from [Publish the morning news](09-publish-the-morning-news.md) went through the outbox.
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Send each message only once.](../images/canvas/send-each-message-only-once.svg)
@@ -64,13 +54,34 @@ sequenceDiagram
   end
 ```
 
-## Run it
+| Piece | What it does | Why you check it |
+|---|---|---|
+| Outbox | One table for every send | Each send is paced, retried and keyed |
+| Draft | A message that waits for a person | A quiet teammate sends nothing alone |
+| Dispatcher | Sends and retries | A failed send is tried again |
+| Scoreboard | Runs all fifteen cases | Wrong postings must be zero |
+
+**The piece we add.** An outbox is a table of messages waiting to go out. A run only writes one row there, with a key. Then a separate program called the dispatcher sends the rows. A score called an eval then shows how often the teammate is right.
+
+**Why this piece.** The same key twice is the same send, so a repeated run adds nothing. The dispatcher also slows sends down. A new teammate stays quiet and only writes drafts. That ends when its score and its record hold.
+
+**What it costs.** A message leaves a little later. For the first days a person reads every draft.
+
+## 3. Hands-On Steps
+
+### Step 1: Read the outbox table
 
 Open Activity. The outbox table shows every message a teammate wrote and what became of it. "Waiting for you" means the message is a draft.
 
 ![The outbox table](../images/mc-activity.png)
 
 > **Shows:** the outbox table.
+
+Expect: each message is listed with what became of it. A draft says Waiting for you.
+
+**Fix if stuck:** If the table is empty, send an invoice first.
+
+### Step 2: Score the invoice teammate
 
 Now score the invoice teammate on all fifteen cases, with real model calls:
 
@@ -85,7 +96,9 @@ The run sends every case and waits for each one to finish. Then it compares each
 Two numbers matter. Wrong postings must be zero. Every clean invoice must post with no click.
 `docs/coverage.md` maps each case to the promise it proves.
 
-## Break it
+**Fix if stuck:** If the run fails on a key, check `OPENROUTER_API_KEY` in `.env`.
+
+### Step 3: Break it and watch the test fail
 
 A draft is a promise that nothing goes out until a person says so.
 
@@ -99,8 +112,25 @@ A draft is a promise that nothing goes out until a person says so.
 
 4. Put it back. It passes.
 
-## What you have now
+**Expect:** the test named above fails. It passes again when you put the line back.
+
+**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+
+## 4. Code Pointer
+
+- `src/server/outbox.ts` is the file you change in the last step.
+- `src/server/dispatcher-loop.test.ts` holds the test that fails.
+
+**What you have now:**
 
 - Every send sits in one table. Each send is paced, retried and keyed.
 - A teammate that starts quiet and earns the right to send.
 - A scoreboard that proves zero wrong postings before you trust it.
+
+## 5. Self-Check
+
+**Question:** What must be true before you trust the teammate to send?
+
+**Answer:** Wrong postings are zero, and every clean invoice posts with no click. A draft stays a draft until a person sends it.
+
+**Next:** [Deploy the teammates to a server](11-deploy-for-real.md).

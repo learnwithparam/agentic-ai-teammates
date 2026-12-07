@@ -9,10 +9,11 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { PARTS } from "./plain-english.ts";
 
 export const LESSONS = "docs/learner";
 
-export const SHAPE = ["## Why", "## Goal", "## Starting point", "## How it works", "## Run it", "## Break it", "## What you have now"];
+export const SHAPE = PARTS.map((part) => `## ${part}`);
 
 // Headings outside code blocks: a "## Heading" inside a fenced sample is not one.
 export function headingsOf(markdown: string): string[] {
@@ -23,6 +24,15 @@ export function headingsOf(markdown: string): string[] {
     else if (!inFence && /^#{1,3} /.test(line)) found.push(line.trim());
   }
   return found;
+}
+
+// The "Break it" step is the last "### Step N: Break it ..." step of part 3. Its text runs to the next heading.
+export function breakStepOf(markdown: string): string {
+  const lines = markdown.split("\n");
+  const start = lines.findIndex((line) => /^### Step \d+: Break it/.test(line));
+  if (start < 0) return "";
+  const end = lines.findIndex((line, index) => index > start && /^#{1,3} /.test(line));
+  return lines.slice(start + 1, end < 0 ? undefined : end).join("\n");
 }
 
 // The text under a "## " heading, up to the next "## ".
@@ -84,13 +94,13 @@ export function shapeProblems(file: string, page: string, read: (path: string) =
   if (!(headings[0] ?? "").startsWith("# ")) problems.push(`${file}: the first heading must be "# <what you can do after it>"`);
   const shaped = headings.filter((line) => SHAPE.includes(line));
   if (shaped.join("|") !== SHAPE.join("|")) problems.push(`${file}: the "## " headings must be, in order: ${SHAPE.map((h) => h.slice(3)).join(", ")}`);
-  if (!mermaidBlocks(sectionOf(page, "## How it works")).some((block) => block.trim().startsWith("sequenceDiagram"))) {
+  if (!mermaidBlocks(sectionOf(page, SHAPE[1])).some((block) => block.trim().startsWith("sequenceDiagram"))) {
     problems.push(`${file}: "How it works" needs a sequence diagram of one real event`);
   }
   for (const block of mermaidBlocks(page)) {
     if (block.trim().startsWith("sequenceDiagram") && !hasFailurePath(block)) problems.push(`${file}: a sequence diagram shows only the happy path; draw a refusal or failure too`);
   }
-  problems.push(...breakItProblems(file, sectionOf(page, "## Break it"), read));
+  problems.push(...breakItProblems(file, breakStepOf(page), read));
   for (const [, src] of page.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
     if (!/^https?:/.test(src) && read(join(dirname(file), src)) === null) problems.push(`${file}: image ${src} does not exist`);
   }

@@ -1,24 +1,14 @@
 # Catch every event in a durable inbox
 
-## Why
+## 1. Hook & Goal
 
-**What breaks.** A vendor sends a bill, and LMail sends the teammate a notice. Say we do the work right inside that web request. The model is slow, so LMail gives up waiting and sends the notice again. Then the program dies halfway. The notice is gone, and nobody knows the bill came in.
+**The problem:** A vendor's notice can arrive twice, or the program can die halfway through the work. You would see a bill that is missing or handled twice, and no log says why. The notice must be saved before any work starts.
 
-**The piece we add.** An inbox is a table that keeps one row for each notice. A webhook is the web address LMail calls with the notice. It checks who sent the notice. Then it saves the row and answers at once. The worker is a separate program that does the work later.
+**Your goal:** You see a notice stored once, even when it is delivered twice. Exactly one worker claims it. A claim means a worker marks an event as its own, so no other worker takes it.
 
-**Why this piece.** Saving a row takes very little time, so the sender never waits on the model. A repeated notice finds the row it already made. A notice with a bad signature is turned away, so a stranger cannot fake a bill.
+**Before you start:** The stack is running. You have sent at least one invoice in [Meet the apps your teammates work in](01-meet-the-world.md).
 
-**What it costs.** The bill is handled a little later, not inside the request. A worker can die halfway, and then another worker takes the same rows again. So later lessons make each action safe to repeat.
-
-## Goal
-
-You see a notice stored once, even when it is delivered twice. Exactly one worker claims it. A claim means a worker marks an event as its own, so no other worker takes it.
-
-## Starting point
-
-The stack is running. You have sent at least one invoice in [Meet the apps your teammates work in](01-meet-the-world.md).
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Save every bill before working on it.](../images/canvas/save-every-bill-before-working-on-it.svg)
@@ -72,7 +62,22 @@ sequenceDiagram
   end
 ```
 
-## Run it
+| Piece | What it does | Why you check it |
+|---|---|---|
+| Webhook | Checks the sender, saves the row and answers at once | The sender never waits on the model |
+| `inbox_events` | One row for each notice | A repeat finds its row |
+| Worker | Claims a batch with a lease | A dead worker's batch is taken again |
+| Dead event | An event that failed every try | No worker tries it again |
+
+**The piece we add.** An inbox is a table that keeps one row for each notice. A webhook is the web address LMail calls with the notice. It checks who sent the notice. Then it saves the row and answers at once. The worker is a separate program that does the work later.
+
+**Why this piece.** Saving a row takes very little time, so the sender never waits on the model. A repeated notice finds the row it already made. A notice with a bad signature is turned away, so a stranger cannot fake a bill.
+
+**What it costs.** The bill is handled a little later, not inside the request. A worker can die halfway, and then another worker takes the same rows again. So later lessons make each action safe to repeat.
+
+## 3. Hands-On Steps
+
+### Step 1: Send an invoice and watch the inbox
 
 Look at the inbox table while you send an invoice:
 
@@ -86,7 +91,9 @@ Expect: the new row moves from `queued` to `claimed` to `done` as the worker tak
 
 On the board, the card passes through Inbox and Working.
 
-## Break it
+**Fix if stuck:** If the table is empty, send the invoice again. Check that `web` runs.
+
+### Step 2: Break it and watch the test fail
 
 The unique key is what makes a second delivery harmless. A second delivery must not make a second row.
 
@@ -100,8 +107,25 @@ The unique key is what makes a second delivery harmless. A second delivery must 
 
 4. Put it back. It passes.
 
-## What you have now
+**Expect:** the test named above fails. It passes again when you put the line back.
+
+**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+
+## 4. Code Pointer
+
+- `src/server/inbox.ts` is the file you change in the last step.
+- `src/server/inbox.test.ts` holds the test that fails.
+
+**What you have now:**
 
 - A handler that only checks, stores and answers.
 - An inbox that keeps each event once, until a run finishes it.
 - One worker per inbox at a time, and a lease that recovers from a crash.
+
+## 5. Self-Check
+
+**Question:** What stops a notice that arrives twice from making two rows?
+
+**Answer:** The inbox key holds the company and teammate, plus the source and its id. A second copy has the same key. So it adds one to the delivery count and makes no new row.
+
+**Next:** [Bound the agent loop](03-bound-the-agent-loop.md).

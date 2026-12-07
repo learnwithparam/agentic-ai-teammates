@@ -1,24 +1,14 @@
 # Bound the agent loop
 
-## Why
+## 1. Hook & Goal
 
-**What breaks.** A model can keep asking for one more look. Nothing stops it, so a confused run spends money all night and still has no answer.
+**The problem:** A confused model can loop forever and spend money while it does. You would see a run that never ends, and a bill for it later. A run needs hard limits and a reason for every stop.
 
-**The piece we add.** An agent loop with limits. The model asks for a tool, our code runs it and sends the result back. Code counts the tool steps, the tokens and the money. A token is a small piece of text that the model charges for.
+**Your goal:** You follow one run from start to finish: its steps, its cost and why it stopped. Then you see a looping run stop at the step limit.
 
-**Why this piece.** The model only asks, and our code does every call. Because code does the counting, the model cannot talk its way past a limit. For example, a run stuck reading one bill is stopped.
+**Before you start:** The stack is running. At least one invoice has been through the board.
 
-**What it costs.** A hard job can reach a limit while it is still on track. It then goes to a person and does not retry on its own.
-
-## Goal
-
-You follow one run from start to finish: its steps, its cost and why it stopped. Then you see a looping run stop at the step limit.
-
-## Starting point
-
-The stack is running. At least one invoice has been through the board.
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Stop the loop before it costs too much.](../images/canvas/stop-the-loop-before-it-costs-too-much.svg)
@@ -72,7 +62,22 @@ sequenceDiagram
   end
 ```
 
-## Run it
+| Limit | What it caps | Why you check it |
+|---|---|---|
+| Steps | How many times the loop goes round | A confused model cannot loop forever |
+| Tokens | How much text the run may use | It bounds the cost |
+| Dollars | How much the run may spend | It bounds the spend |
+| Stop reason | Why the run ended | A person sees it at the end of every failure |
+
+**The piece we add.** An agent loop with limits. The model asks for a tool, our code runs it and sends the result back. Code counts the tool steps, the tokens and the money. A token is a small piece of text that the model charges for.
+
+**Why this piece.** The model only asks, and our code does every call. Because code does the counting, the model cannot talk its way past a limit. For example, a run stuck reading one bill is stopped.
+
+**What it costs.** A hard job can reach a limit while it is still on track. It then goes to a person and does not retry on its own.
+
+## 3. Hands-On Steps
+
+### Step 1: Send an invoice that fails a check
 
 Send an invoice that fails a check, so the teammate has to look around:
 
@@ -82,6 +87,10 @@ npm run invoices:send -- 05-lumen-maths-error
 
 Expect: the card reaches Needs approval on the board.
 
+**Fix if stuck:** If the card never reaches Needs approval, check that `npm run gateway` and `npm run worker` are running.
+
+### Step 2: Read the run drawer
+
 Open the card when it reaches Needs approval.
 The drawer shows each step. It shows the tools the run read, and how the run ended.
 
@@ -89,10 +98,20 @@ The drawer shows each step. It shows the tools the run read, and how the run end
 
 > **Shows:** the run drawer.
 
+Expect: the drawer lists each step, the tools the run read and how the run ended.
+
+**Fix if stuck:** If the drawer is empty, wait a few seconds and open the card again.
+
+### Step 3: Ask the teammate a question
+
 At the bottom of the drawer, ask the teammate "Which purchase order does this invoice belong to?".
 The answer comes from the same loop, with the same caps.
 
-## Break it
+Expect: an answer that names the purchase order, from the same loop with the same caps.
+
+**Fix if stuck:** If the teammate does not answer, check that the worker is running.
+
+### Step 4: Break it and watch the test fail
 
 The step cap stops a confused model from looping forever.
 
@@ -106,8 +125,25 @@ The step cap stops a confused model from looping forever.
 
 4. Put it back. It passes.
 
-## What you have now
+**Expect:** the test named above fails. It passes again when you put the line back.
+
+**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+
+## 4. Code Pointer
+
+- `src/server/run.ts` is the file you change in the last step.
+- `src/server/run.test.ts` holds the test that fails.
+
+**What you have now:**
 
 - One run per batch, with the same shape for every teammate.
 - Hard caps on steps, tokens and dollars.
 - A stop reason on every run, and a person at the end of every failure.
+
+## 5. Self-Check
+
+**Question:** What three hard limits does every run have?
+
+**Answer:** Steps, tokens and dollars. A run that hits one stops with a reason. A person then gets the card.
+
+**Next:** [Read an invoice with a graph you can trace](04-read-an-invoice.md).

@@ -11,16 +11,14 @@ const read = (path: string) => files[path] ?? null;
 
 const page = `# Start the stack
 
-## Why
-Text.
+## 1. Hook & Goal
 
-## Goal
-Text.
+**The problem:** A half started stack fails far from the cause.
 
-## Starting point
-Text.
+**Your goal:** Every service is healthy.
 
-## How it works
+## 2. Picture & Mental Model
+
 \`\`\`mermaid
 sequenceDiagram
   A->>B: ask
@@ -28,14 +26,37 @@ sequenceDiagram
 \`\`\`
 ![The board](../images/board.png)
 
-## Run it
+| Piece | What it does | Why you check it |
+|---|---|---|
+| Settings | Read once | A gap stops the start |
+
+## 3. Hands-On Steps
+
+### Step 1: Start it
+
 Text.
 
-## Break it
+Expect: it starts.
+
+**Fix if stuck:** Run it again.
+
+### Step 2: Break it and watch the test fail
+
 Change \`src/server/env.ts\`. Run \`src/server/env.test.ts\`: "an empty value counts as missing" fails.
 
-## What you have now
-Text.
+**Expect:** the test fails.
+
+**Fix if stuck:** Save the file.
+
+## 4. Code Pointer
+
+- \`src/server/env.ts\` reads the settings.
+
+## 5. Self-Check
+
+**Question:** Why stop on a gap?
+
+**Answer:** The fault shows at once.
 `;
 
 test("a page with every part in order has no problems", () => {
@@ -48,7 +69,7 @@ test("a bash block with no Expect line after it is caught", () => {
 });
 
 test("a page with its headings out of order is caught", () => {
-  const swapped = page.replace("## Goal", "## Tmp").replace("## Why", "## Goal").replace("## Tmp", "## Why");
+  const swapped = page.replace("## 4. Code Pointer", "## Tmp").replace("## 5. Self-Check", "## 4. Code Pointer").replace("## Tmp", "## 5. Self-Check");
   assert.match(shapeProblems("docs/learner/start.md", swapped, read).join("\n"), /in order/);
 });
 
