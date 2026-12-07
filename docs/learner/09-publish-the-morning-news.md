@@ -24,6 +24,8 @@ An `EXA_API_KEY` in `.env` adds Exa as another source. Exa is a search service.
 <!-- canvas -->
 ![Add a second teammate without copying.](../images/canvas/add-a-second-teammate-without-copying.svg)
 
+> **Shows:** a news teammate added on the same runtime as the first.
+
 Step through [Add a second teammate without copying](https://canvas.learnwithparam.com/case.html#teammates/16) one part at a time.
 <!-- /canvas -->
 
@@ -85,6 +87,8 @@ Open http://localhost:8790/news/ and the cards are there.
 Swipe or use the arrow keys to move through the day.
 
 ![The news cards](../images/news.png)
+
+> **Shows:** the news cards.
 
 ## Break it
 

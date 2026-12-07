@@ -23,6 +23,8 @@ The stack is running. At least one approval was decided in [Ask a person before 
 <!-- canvas -->
 ![Remember decisions to follow up later.](../images/canvas/remember-decisions-to-follow-up-later.svg)
 
+> **Shows:** a held bill, the person's answer and the memory that keeps it.
+
 Step through [Remember decisions to follow up later](https://canvas.learnwithparam.com/case.html#teammates/15) one part at a time.
 <!-- /canvas -->
 
@@ -93,14 +95,20 @@ In Mission Control, click Invoice teammate in the sidebar. Then open the Schedul
 
 ![The invoice teammate's Schedule tab](../images/mc-schedule.png)
 
+> **Shows:** the invoice teammate's Schedule tab.
+
 Open Settings as the admin. Add a line to the invoice teammate's instructions. For example: Copperleaf bills in US dollars. The next run reads it.
 
 ![Settings with the teammate's instructions](../images/mc-settings.png)
+
+> **Shows:** settings with the teammate's instructions.
 
 Now open the Memory tab. It shows the instructions and every note the teammate keeps. The admin can delete a wrong note.
 Sign in as the viewer (`mei@bramble.example`). The viewer sees only the instructions, because viewers never see the notes.
 
 ![The invoice teammate's Memory tab](../images/mc-memory.png)
+
+> **Shows:** the invoice teammate's Memory tab.
 
 ## Break it
 

@@ -23,6 +23,8 @@ The stack is running. You have seen one invoice go through in [Read an invoice w
 <!-- canvas -->
 ![Check the facts with plain code.](../images/canvas/check-the-facts-with-plain-code.svg)
 
+> **Shows:** plain code compares the sums, the bank account and repeat bills.
+
 Step through [Check the facts with plain code](https://canvas.learnwithparam.com/case.html#teammates/12) one part at a time.
 <!-- /canvas -->
 
@@ -77,6 +79,8 @@ npm run invoices:send -- 11-lumen-over-po
 Expect: the clean invoice lands in Done, and its bill is in QuirkBooks. The other two wait in Needs approval, each with its reason on the card.
 
 ![The board with posted and held invoices](../images/board.png)
+
+> **Shows:** the board with posted and held invoices.
 
 ## Break it
 

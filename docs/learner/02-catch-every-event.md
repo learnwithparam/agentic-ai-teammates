@@ -23,6 +23,8 @@ The stack is running. You have sent at least one invoice in [Meet the apps your 
 <!-- canvas -->
 ![Save every bill before working on it.](../images/canvas/save-every-bill-before-working-on-it.svg)
 
+> **Shows:** a bill saved in the inbox before any work starts.
+
 Step through [Save every bill before working on it](https://canvas.learnwithparam.com/case.html#teammates/9) one part at a time.
 <!-- /canvas -->
 

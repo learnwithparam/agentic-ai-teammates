@@ -23,6 +23,8 @@ The stack from [Start the stack](00-start-the-stack.md) is running, and you are 
 <!-- canvas -->
 ![Connect the agent to real apps.](../images/canvas/connect-the-agent-to-real-apps.svg)
 
+> **Shows:** the work apps the agent connects to. They are real company programs that the agent reads and writes.
+
 Step through [Connect the agent to real apps](https://canvas.learnwithparam.com/case.html#teammates/8) one part at a time.
 <!-- /canvas -->
 
@@ -70,13 +72,19 @@ Open LMail at http://localhost:8801 and pick the company's accounts payable mail
 
 ![LMail with an invoice and its PDF](../images/lmail.png)
 
+> **Shows:** lMail with an invoice and its PDF.
+
 Open LDrive at http://localhost:8802. Its Invoices folder holds the cases sent as files.
 
 ![LDrive's Invoices folder](../images/ldrive.png)
 
+> **Shows:** lDrive's Invoices folder.
+
 Open QuirkBooks at http://localhost:8803. The Bills tab shows every bill and who posted it.
 
 ![QuirkBooks bills](../images/quirkbooks.png)
+
+> **Shows:** quirkBooks bills.
 
 ## Break it
 

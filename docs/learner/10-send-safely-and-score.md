@@ -23,6 +23,8 @@ The stack is running. The news edition from [Publish the morning news](09-publis
 <!-- canvas -->
 ![Send each message only once.](../images/canvas/send-each-message-only-once.svg)
 
+> **Shows:** a reply saved in an outbox and sent once.
+
 Step through [Send each message only once](https://canvas.learnwithparam.com/case.html#teammates/17) one part at a time.
 <!-- /canvas -->
 
@@ -67,6 +69,8 @@ sequenceDiagram
 Open Activity. The outbox table shows every message a teammate wrote and what became of it. "Waiting for you" means the message is a draft.
 
 ![The outbox table](../images/mc-activity.png)
+
+> **Shows:** the outbox table.
 
 Now score the invoice teammate on all fifteen cases, with real model calls:
 

@@ -429,6 +429,37 @@ export function paragraphsOfPage(markdown: string): string[] {
   return blocks;
 }
 
+// A learner page has one "#" title and no skipped heading level. Every picture has a quoted "Shows:" caption under it.
+// A caption sentence is 20 words or fewer with fewer than 3 commas. This mirrors layoutProblems in the teach repo.
+export function layoutProblems(file: string, page: string): Problem[] {
+  const problems: Problem[] = [];
+  const lines = withoutFrontMatter(page).replace(/```[\s\S]*?```/g, (block) => block.replace(/[^\n]/g, "")).split("\n");
+  let titles = 0;
+  let level = 0;
+  lines.forEach((line, index) => {
+    const heading = line.match(/^(#{1,6}) /);
+    if (heading) {
+      const depth = heading[1].length;
+      if (depth === 1) titles++;
+      else if (level && depth > level + 1) problems.push({ file, message: `heading "${line.slice(0, 40)}" skips a level` });
+      level = depth;
+    }
+    if (/^!\[[^\]]*\]\([^)]+\)\s*$/.test(line)) {
+      const next = lines.slice(index + 1).find((each) => each.trim() !== "") ?? "";
+      if (!/^> \*\*Shows:\*\* .+/.test(next)) problems.push({ file, message: `picture "${line.slice(0, 50)}" has no caption; add the line "> **Shows:** what the picture shows."` });
+    }
+    if (/^> \*\*Shows:\*\* /.test(line)) {
+      for (const sentence of line.replace(/\*\*(Shows|Point at):\*\*/g, "").split(/(?<=[.!?])\s+/)) {
+        if (sentence.split(/\s+/).length > 20 || (sentence.match(/,/g) ?? []).length >= 3) {
+          problems.push({ file, message: `caption sentence "${sentence.slice(0, 40)}..." is a list of fragments; write short sentences` });
+        }
+      }
+    }
+  });
+  if (titles > 1) problems.push({ file, message: `${titles} "#" titles; a page has one` });
+  return problems;
+}
+
 export function teachProblems(file: string, page: string, gradeLimit: number): Problem[] {
   const markdown = withoutFrontMatter(page);
   const problems: Problem[] = [];
@@ -449,6 +480,7 @@ export function teachProblems(file: string, page: string, gradeLimit: number): P
       }
     }
   }
+  problems.push(...layoutProblems(file, page));
   for (const problem of hardWordProblems(file, strictTextOf(markdown))) problems.push(problem);
   const grade = strictGradeOf(markdown);
   if (grade > gradeLimit) problems.push({ file, message: `grade ${grade.toFixed(1)} over the sentences in tables and labels, above ${gradeLimit}` });

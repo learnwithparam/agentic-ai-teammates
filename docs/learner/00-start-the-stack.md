@@ -24,6 +24,8 @@ OpenRouter is the service that runs the AI models. You get a key from it.
 <!-- canvas -->
 ![Start the parts of the system.](../images/canvas/start-the-parts-of-the-system.svg)
 
+> **Shows:** the parts of the system. The runtime sends jobs to the agent loop. The loop asks, runs a tool and reads the result. Then it repeats.
+
 Step through [Start the parts of the system](https://canvas.learnwithparam.com/case.html#teammates/7) one part at a time.
 <!-- /canvas -->
 
@@ -105,6 +107,8 @@ Open http://localhost:8790 and sign in as `ada@bramble.example`.
 The password is `SEED_USER_PASSWORD` in `.env`.
 
 ![Mission Control after sign-in](../images/board.png)
+
+> **Shows:** mission Control after sign-in.
 
 To give a demo, start from a clean morning:
 
