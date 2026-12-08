@@ -12,7 +12,7 @@
 
 > **Shows:** A timer wakes the teammate at the right time. The teammate keeps notes about past decisions, so it does not ask the same question twice.
 
-Two parts do this work:
+Two parts do this work.
 
 - A **scheduler** is a clock. It writes each due timer into the inbox, once.
 - A **note** records what people decided about one vendor.
@@ -23,7 +23,9 @@ Two parts do this work:
 | **Memory** | Keeps notes that the teammate must not forget. | Shows what a teammate remembers about a vendor. |
 | **Outbox draft** | Holds a shorter note until a person sends it. | Shows that a person checks the cleanup first. |
 
-**Timers** are stored in their own table. The code is in `src/server/timers.ts`. A timer is either a schedule or a single time. A schedule uses a cron line, which is a short pattern for repeated times. It runs on the company's clock. 
+**Timers** are stored in their own table. The code is in `src/server/timers.ts`. A timer is either a schedule or a single time.
+
+A schedule uses a cron line. A cron line is a short pattern for repeated times. It runs on the company's clock.
 
 A timer is due when its time has come.
 
@@ -33,13 +35,15 @@ A timer is due when its time has come.
 
 The scheduler never starts a run. It writes each due timer into the teammate's inbox, once. The worker then handles it like any other event. If the scheduler was down for days, it fires a schedule only once. It does not fire once for each missed time.
 
-**Memory** is a folder of plain text files for each teammate. The code is in `src/server/memory.ts`. The files live on S3, a file storage service. On your laptop, MinIO does the same job. Memory keeps only what cannot be looked up again:
+**Memory** is a folder of plain text files for each teammate. The code is in `src/server/memory.ts`. The files live on S3, a file storage service. On your laptop, MinIO does the same job.
 
-- `instructions.md`: what a person wants the teammate to know. An admin edits it in Settings, and every run reads it.
-- `index.md`: one line for each note, so a run knows what it can look up. The gateway keeps this file. A model does not.
-- `reported.md`: what the teammate already told each person. A teammate never tells a person the same thing twice.
-- `notes/vendor-<id>.md`: one note for each vendor, written from each decision a person made. A note keeps only its newest 30 lines.
-- `progress/<task>.md`: how far a task got, when the task takes more than one run, such as a follow-up.
+Memory keeps only what cannot be looked up again.
+
+- `instructions.md` holds what a person wants the teammate to know. An admin edits it in Settings. Every run reads it.
+- `index.md` has one line for each note. It helps a run know what it can look up. The gateway keeps this file. A model does not.
+- `reported.md` lists what the teammate already told each person. A teammate never tells a person the same thing twice.
+- `notes/vendor-<id>.md` has one note for each vendor. Each note comes from a decision that a person made. A note keeps only its newest 30 lines.
+- `progress/<task>.md` shows how far a task got. This file is for a task that takes more than one run, such as a follow-up.
 
 The first three files load on every run. Notes and progress load only when a run needs them.
 
@@ -59,28 +63,30 @@ docker exec teammates-platform-postgres-1 \
   psql -U teammates -d teammates -c "SELECT name, cron, fire_at, status FROM timers ORDER BY fire_at"
 ```
 
-- **Expect:** The standing schedules are listed. There is also one `remind:` timer, set for a day ahead.
+- **Expect:** The standing schedules are listed. There is also one reminder timer, set for a day ahead.
 - **Fix if stuck:** Check that the stack from the first lesson is still running.
 
-You do not need psql to see this. Mission Control shows the same timers in Step 3.
+Psql is the Postgres command line. You do not need it to see this. Mission Control shows the same timers in Step 3.
 
 ### Step 2: Cancel the reminder by deciding
 
 Approve the invoice. Then run the query from Step 1 again.
 
 - **Expect:** The reminder's status is now `cancelled`.
-- **Fix if stuck:** Check that you made the decision, and did not only open the card.
+- **Fix if stuck:** Check that you made the decision. Opening the card is not enough.
 
 ### Step 3: Open the Schedule tab
 
-In Mission Control, click Invoice teammate in the sidebar. Then open the Schedule tab. It lists the same timers, each with its next time. A follow-up shows who asked for it. That person can cancel it from this tab.
+In Mission Control, click Invoice teammate in the sidebar. Then open the Schedule tab. It lists the same timers, each with its next time.
+
+A follow-up shows who asked for it. That person can cancel it from this tab.
 
 - **Expect:** The schedule lists each timer and its next time.
 - **Fix if stuck:** Refresh the page if the timers do not show.
 
 ### Step 4: Add an instruction, then read the Memory tab
 
-Open Settings as the admin. Add a line to the invoice teammate's instructions. For example: Copperleaf bills in US dollars. The next run reads that line.
+Open Settings as the admin. Add a line to the invoice teammate's instructions. For example, add: Copperleaf bills in US dollars. The next run reads that line.
 
 Then open the Memory tab. It shows the instructions, and every note the teammate keeps. The admin can delete a note that is wrong.
 
@@ -97,7 +103,12 @@ A reminder that is not cancelled keeps nagging people about something already do
 2. Delete that line.
 3. Run `npx tsx --test src/server/timers.test.ts`.
 
-- **Expect:** The test fails with `"an approval sets a reminder for a day later, and a decision cancels it"`.
+- **Expect:** The test fails with the title below.
+
+```text
+"an approval sets a reminder for a day later, and a decision cancels it"
+```
+
 - **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ## 4. Code Pointer
@@ -108,6 +119,6 @@ A reminder that is not cancelled keeps nagging people about something already do
 ## 5. Self-Check
 
 - **Question:** Why must a reminder be cancelled when someone decides?
-- **Answer:** Without the cancel, the reminder would fire after the approval is already done. It would then nag people about something that is finished.
+- **Answer:** Without the cancel, the reminder fires after the approval is already done. It then nags people about something that is finished.
 
 **Next:** [9. Publish the Morning News](09-publish-the-morning-news.md)
