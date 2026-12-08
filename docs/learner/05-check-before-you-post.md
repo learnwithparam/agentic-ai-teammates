@@ -2,19 +2,19 @@
 
 ## 1. Hook & Goal
 
-**The problem:** A model reads a bill and posts it. The vendor's bank account has changed, and nobody looks. Now the money is due to go to a stranger.
+**The problem:** A model reads a bill and posts it. The vendor's bank account has changed, and nobody looks. Now the money is going to a stranger.
 
-**Your goal:** See a clean invoice post with no click. See each kind of bad invoice wait, with the reason written on its card.
+**Your goal:** See a clean invoice post with no button press. See each kind of bad invoice wait, with the reason written on its card.
 
 ## 2. Picture & Mental Model
 
 ![Check the facts with plain code.](../images/canvas/check-the-facts-with-plain-code.svg)
 
-> **Shows:** Plain code compares the invoice with the facts in QuirkBooks before anything posts.
+> **Shows:** Plain code compares the invoice with the facts in QuirkBooks. This happens before anything is posted.
 
-The fix is one function in plain code. It compares the invoice with the books, and it returns a list of reasons to hold the invoice. No model takes part. A model can be wrong about sums and bank numbers, and code is not.
+The fix is one function written in plain code. It compares the invoice with the books, and it returns a list of reasons to hold the invoice. No model takes part in this step. A model can be wrong about sums and bank numbers. Code is not.
 
-A **reason** is a short code for one problem. A **purchase order** (PO) is the order a company sent to the vendor before the vendor billed.
+A **reason** is a short code for one problem. A **purchase order**, or PO, is an order that a company sent to the vendor before the vendor billed.
 
 | Reason | What It Means | Why You Check It |
 | --- | --- | --- |
@@ -22,17 +22,19 @@ A **reason** is a short code for one problem. A **purchase order** (PO) is the o
 | `po_over_tolerance` | The total is more than 5 percent over the PO. | Shows if an invoice grew after the order. |
 | `over_limit` | The total is above what may post without a person. | Shows that a person must approve big bills. |
 
-The full list of reasons is in `checkInvoice` in `src/server/checks.ts`. It takes the invoice and the facts QuirkBooks holds. The other reasons are:
+The full list of reasons is in `checkInvoice`, in `src/server/checks.ts`. The function takes the invoice and the facts from QuirkBooks. The other reasons are:
 
-- `arithmetic`: the lines and tax do not add up to the total.
+- `arithmetic`: the lines and the tax do not add up to the total.
 - `unknown_vendor`: QuirkBooks has no vendor with this name or email.
 - `sender_unknown`: the mail did not come from the vendor's address.
 - `duplicate`: this vendor already has a bill with this number.
 - `po_missing`: the vendor needs a PO, and the invoice names none.
-- `po_mismatch`: the PO is closed or belongs to another vendor.
+- `po_mismatch`: the PO is closed, or it belongs to another vendor.
 - `currency`: the invoice is not in the currency of the books or the vendor.
 
-If there are no reasons, the graph goes straight to `post`. The worker runs the checks, and the gateway runs them again before it posts. The gateway is the one program that holds the app keys. So a confused run still cannot post a bad bill.
+If there are no reasons, the graph goes straight to `post`.
+
+The worker runs these checks. The gateway runs them again just before it posts. The gateway is the one program that holds the app keys. So even a confused run cannot post a bad bill.
 
 Code only catches what someone wrote a rule for. A new kind of fraud needs a new rule.
 
@@ -46,7 +48,7 @@ npm run invoices:send -- 07-kestrel-new-bank
 npm run invoices:send -- 11-lumen-over-po
 ```
 
-- **Expect:** The clean invoice lands in Done, and its bill is in QuirkBooks. The other two wait in Needs approval, each with its reason on the card.
+- **Expect:** The clean invoice reaches Done, and its bill is in QuirkBooks. The other two wait in Needs approval, and each one shows its reason on its card.
 - **Fix if stuck:** Check that the worker and the gateway are running in their terminals.
 
 ### Step 2: Read the reasons on the cards
@@ -58,7 +60,7 @@ Open each card in Needs approval.
 
 ### Step 3: Break the 5 percent rule on purpose
 
-The purchase order allows 5 percent over. One cent more must not pass.
+The purchase order allows 5 percent over. One cent more must not pass. You will change the rule, then watch the test catch it.
 
 1. Open `src/server/checks.ts` and find the `po_over_tolerance` line.
 2. Change `po.amount * (1 + rules.poTolerance)` to `po.amount + rules.poTolerance`. Now the allowance is 5 cents, not 5 percent.
@@ -74,7 +76,7 @@ The purchase order allows 5 percent over. One cent more must not pass.
 
 ## 5. Self-Check
 
-- **Question:** Why does the gateway run the checks again right before posting?
-- **Answer:** The worker's run could be confused or wrong. The gateway holds the app keys, so it makes sure no bad bill is posted, even if the worker's run was wrong.
+- **Question:** Why does the gateway run the checks again just before posting?
+- **Answer:** The worker's run could be confused or wrong. The gateway holds the app keys, so it makes sure no bad bill is posted, even if the worker made a mistake.
 
 **Next:** [6. Ask Before Acting](06-ask-before-acting.md)
