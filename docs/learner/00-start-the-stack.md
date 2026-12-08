@@ -2,15 +2,9 @@
 
 ## 1. Hook & Goal
 
-**The problem:** You cannot meet the teammates until the stack runs. Each part must start first, or the teammates have nowhere to read, store or post.
+**The problem:** You cannot meet the teammates until the stack runs. The stack is the set of programs and services that the teammates use. Each part must start first. If one part is missing, the teammates have nowhere to read, store or send their work.
 
-**Your goal:** Run the stack, check that each part answers, and meet the parts your teammates use.
-
-**What we are building.** Three AI teammates for a design studio, Bramble Studio. The invoice teammate reads bills and posts them to QuirkBooks, the accounting app. When a check fails, it waits for a person. The news teammate prepares a morning news page. The payments teammate prepares a pay run for a person to approve.
-
-**What runs.** Three apps stand in for real tools: LMail for mail, LDrive for shared files, and QuirkBooks for accounting. QuirkBooks keeps the company's accounting records: its vendors, purchase orders and bills. Five Mission Control processes run the teammates and show their work on a board. This lesson starts all of them.
-
-**How we verify.** Each part must answer its health check. Then you sign in to the board and run one browser test that checks each person's view.
+**Your goal:** Start every part of the stack. Check that each part answers. Then learn what each part does.
 
 ## 2. Picture & Mental Model
 
@@ -18,55 +12,67 @@
 
 > **Shows:** The parts that start first, and how the teammates use them.
 
+A **teammate** is a program that does a job, like reading invoices. A teammate needs a few helpers to work. These helpers are the stack.
+
 | Part | What It Does | Why You Check It |
 | --- | --- | --- |
-| Postgres | Stores the data | `/readyz` asks it. A `503` means it is down. |
-| Keycloak | Handles sign-in | If it is slow to start, each app waits and tries again. |
-| `src/server/env.ts` | Reads every setting | A missing or empty value stops the process at once. |
+| **Postgres** | Stores the data in a database. | Its health check fails if it is down. A `503` means it is down. |
+| **Keycloak** | Handles sign-in. | If it starts slowly, the apps wait and try again. |
+| **Settings check** (`src/server/env.ts`) | Reads every setting when a program starts. | A missing or empty setting stops the program at once. |
+
+**Settings** are values a program needs, such as a key or a password. They live in a file called `.env`. A **key** is a secret code that lets a program use a paid service.
+
+OpenFGA decides who may do what. MinIO stores files, the same way Amazon S3 does.
+
+Setup creates one company, `Bramble Studio`, and three people:
+
+- an admin, `ada@bramble.example`
+- an approver, `ravi@bramble.example`
+- a viewer, `mei@bramble.example`
+
+Each program checks its settings as it starts. It calls `requireSettings` with every name it needs. If one setting is missing or empty, the program stops. It shows the full list of missing settings, and where to get each one.
 
 ## 3. Hands-On Steps
 
 ### Step 1: Set up the stack
 
-Run:
+Run these two commands:
 
 ```bash
 npm install
 npm run setup
 ```
 
-- **Expect:** Both commands end without an error, and `.env` now exists.
-- **Fix if stuck:** Read the error. Setup needs Node 22.18 or newer and Docker running.
-
-Setup also creates one company (`Bramble Studio`) and three people: an admin (`ada@bramble.example`), an approver (`ravi@bramble.example`) and a viewer (`mei@bramble.example`).
+- **Expect:** Both commands end without an error, and a file named `.env` now exists.
+- **Fix if stuck:** Read the error message. You need Node 22.18 or newer, and Docker must be running.
 
 ### Step 2: Add your key and start Langfuse
 
-Add your OpenRouter key to `.env` as `OPENROUTER_API_KEY`. OpenRouter runs the AI models. You get the key from it.
+Add your OpenRouter key to `.env` as `OPENROUTER_API_KEY`. OpenRouter is the service that runs the AI models. You get the key from it.
 
-Then start Langfuse, the tool that records every run:
+Langfuse is a tool that records every run, so you can read what happened. Start it:
 
 ```bash
 npm run langfuse:up
 ```
 
-- **Expect:** The command returns once the Langfuse containers are healthy.
+- **Expect:** The command returns when the Langfuse containers are healthy.
 - **Fix if stuck:** Langfuse runs in Docker containers, so Docker must be running.
 
-### Step 3: Start the apps and processes
+### Step 3: Start the apps and programs
 
-There are eight parts to start. Three are apps that stand in for real tools, and five are the Mission Control processes that run the teammates.
+There are eight parts to start. Three are apps that copy real tools. Five are the Mission Control programs that run the teammates.
 
-- **LMail** (port 8801) is the mail. It takes real mail on port 2525.
-- **LDrive** (port 8802) holds shared folders. Drop an invoice into Invoices and a teammate hears about it.
+- **LMail** (port 8801) is the mail app. It takes real mail on port 2525.
+- **LDrive** (port 8802) holds shared folders. Drop an invoice into the Invoices folder, and a teammate hears about it.
 - **QuirkBooks** (port 8803) is the accounting app. It keeps the company's records: vendors, purchase orders and bills.
-- **The gateway** (port 8788) holds every key. Every model call goes through it, and it keeps the spend.
-- **The worker** runs the teammate on each new inbox event. It holds no app key.
-- **The scheduler** turns timers into inbox events, so a waiting bill is not forgotten.
-- **The dispatcher** sends what the outbox holds, so a crashed run never sends twice.
-- **The web process** (port 8790) is where people and apps arrive. It serves the board.
+- **The gateway** (port 8788) holds every key. Every call to an AI model goes through it. It also keeps track of the spending.
+- **The worker** runs a teammate each time something new arrives. It holds no app key.
+- **The scheduler** turns timers into new events, so a waiting bill is not forgotten.
+- **The dispatcher** sends the messages that teammates write, so a crash never sends a message twice.
+- **The web program** (port 8790) is where people and apps connect. It shows the board.
 
-Start each one in its own terminal:
+Start each one in its own terminal window:
 
 ```bash
 npm run lmail
@@ -79,21 +85,34 @@ npm run dispatcher
 npm run web
 ```
 
-- **Expect:** Each terminal stays open and runs until you stop it.
-- **Fix if stuck:** If Postgres keeps restarting, Docker has too little memory. Stop the other stacks you are not using, or give Docker more memory. If Postgres stops or restarts, the processes keep running and connect again when it is back. A process you start while Postgres is still starting waits up to two minutes for it.
+- **Expect:** Each terminal stays open and keeps running until you stop it.
+- **Fix if stuck:** Read the message in that terminal. It names the setting or the port that is wrong.
 
 ### Step 4: Check that each part answers
+
+Run this command. It asks each port if it is ready:
 
 ```bash
 for port in 8790 8788 8801 8802 8803; do curl -s -o /dev/null -w "$port %{http_code}\n" localhost:$port/readyz; done
 ```
 
 - **Expect:** Five lines, and each one ends in `200`.
-- **Fix if stuck:** A `503` means Postgres or storage is down. `/healthz` only says the process is up. Check the terminal for that process.
+- **Fix if stuck:** A `503` means Postgres or the file storage is down. The check `/healthz` only shows that the program is running. Read the terminal for that program.
 
-Open http://localhost:8790 and sign in as `ada@bramble.example`. The password is `SEED_USER_PASSWORD` in `.env`.
+Then open http://localhost:8790 and sign in as `ada@bramble.example`. The password is `SEED_USER_PASSWORD` in `.env`.
 
-### Step 5: Break it on purpose
+If Postgres stops or restarts, the programs keep running. They reconnect when it is back. A program that starts while Postgres is still starting waits up to two minutes.
+
+### Step 5: Run the browser test
+
+```bash
+npm run e2e
+```
+
+- **Expect:** The test checks three views: the admin's, the approver's and the viewer's.
+- **Fix if stuck:** Check that all eight programs from Step 3 are still running.
+
+### Step 6: Break a setting check on purpose
 
 An empty value is as bad as a missing one. With `OPENROUTER_API_KEY=` and nothing after it, the gateway would start. Then it would fail on the first call.
 
@@ -102,16 +121,7 @@ An empty value is as bad as a missing one. With `OPENROUTER_API_KEY=` and nothin
 3. Run `npx tsx --test src/server/env.test.ts`.
 
 - **Expect:** The test fails with `"an empty value counts as missing"`.
-- **Fix if stuck:** Put the line back, then run the test again. It passes.
-
-### Step 6: Run the browser test
-
-```bash
-npm run e2e
-```
-
-- **Expect:** The test checks the admin's view, the approver's view and the viewer's view.
-- **Fix if stuck:** Check that all eight processes from Step 3 are still running.
+- **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ### Step 7: Reset for a demo (optional)
 
@@ -119,17 +129,17 @@ npm run e2e
 npm run demo:reset
 ```
 
-- **Expect:** The command empties the teammates' work and sends six invoices.
-- **Fix if stuck:** It runs only when `.env` has `DEMO_RESET=yes`.
+- **Expect:** The command clears the teammates' work, then sends six invoices.
+- **Fix if stuck:** This command runs only when `.env` has `DEMO_RESET=yes`.
 
 ## 4. Code Pointer
 
-- `src/server/env.ts`: reads each setting at startup, and stops the process if one is missing or empty.
+- `src/server/env.ts`: reads each setting when a program starts. It stops the program if a setting is missing.
 - `src/server/env.test.ts`: tests that an empty value counts as missing.
 
 ## 5. Self-Check
 
-- **Question:** Why does a process stop before it takes any work when a key is missing?
-- **Answer:** At startup it calls `requireSettings` with every name it needs. If one is missing or empty, it shows the whole list and where to get each value.
+- **Question:** Why does a program stop before it does any work when a key is missing?
+- **Answer:** At startup, it checks every setting it needs. If one is missing or empty, it stops and shows the full list, so you fix the gap before any work starts.
 
-**Next:** [1. Meet the World](01-meet-the-world.md)
+**Next:** [1. Meet the Apps](01-meet-the-world.md)
