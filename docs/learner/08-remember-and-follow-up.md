@@ -23,9 +23,9 @@ Two parts do this work:
 | **Memory** | Keeps notes that the teammate must not forget. | Shows what a teammate remembers about a vendor. |
 | **Outbox draft** | Holds a shorter note until a person sends it. | Shows that a person checks the cleanup first. |
 
-**Timers** are stored in their own table. The code is in `src/server/timers.ts`. A timer is either a schedule or a single time. A schedule uses a cron line, which is a short pattern for repeated times. It runs on the company's clock. A timer is due when its time has come.
+**Timers** are stored in their own table. The code is in `src/server/timers.ts`. A timer is either a schedule or a single time. A schedule uses a cron line, which is a short pattern for repeated times. It runs on the company's clock. 
 
-Here is what timers do for the teammate.
+A timer is due when its time has come.
 
 - The invoice teammate sends a digest at six on working evenings. A digest is a short summary.
 - The news teammate starts its edition at seven on working mornings. An edition is one day's set of news cards.
