@@ -6,6 +6,12 @@
 
 **Your goal:** Run the stack, check that each part answers, and meet the parts your teammates use.
 
+**What we are building.** Three AI teammates for a design studio, Bramble Studio. The invoice teammate reads bills and posts them to the books. When a check fails, it waits for a person. The news teammate prepares a morning news page. The payments teammate prepares a pay run for a person to approve.
+
+**What runs.** Three apps stand in for real tools: LMail for mail, LDrive for shared files, and QuirkBooks for the books. Five Mission Control processes run the teammates and show their work on a board. This lesson starts all of them.
+
+**How we verify.** Each part must answer its health check. Then you sign in to the board and run one browser test that checks each person's view.
+
 ## 2. Picture & Mental Model
 
 ![Start the parts of the system.](../images/canvas/start-the-parts-of-the-system.svg)
