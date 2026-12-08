@@ -1,8 +1,8 @@
-# 0. Start the Stack
+# Start the Stack
 
 ## 1. Hook & Goal
 
-**The problem:** A gateway starts with no model key, so nothing looks wrong. The first bill arrives at night, and the first model call fails.
+**The problem:** An invoice teammate posts bills only when its parts are running. Those parts are Postgres, Keycloak, OpenFGA, MinIO and several processes. If one is missing, the teammate waits, and the first bill can sit unread until morning.
 
 **Your goal:** Start every part of the system, check that each one answers, and see a process refuse to start without its key.
 
