@@ -1,91 +1,57 @@
-# Build a payments teammate from one definition
+# Build a Payments Teammate from One Definition
 
-## Why
+## 1. Hook & Goal
 
-**What breaks.** You now want a teammate that pays the bills that are due. For example, a fraudster changes a vendor's bank details. The next pay run then sends the money to the new account. Paying is the riskiest job so far. And if a new job means copying the system, you now have two systems to keep safe.
+**The problem:** You now want a teammate that pays the bills that are due. For example, a fraudster changes a vendor's bank details. The next pay run would send the money to the new account. Paying is the riskiest job so far. And if each new job copies the system, you have two systems to keep safe.
 
-**The piece we add.** A payments teammate made from one folder. The folder lists what the teammate may do and when it runs. It also lists its checks and attacks. The parts you already built do the rest. Payment checks test the bank account and the total, and then a person approves.
+**Your goal:** Read how the payments teammate is defined in one folder. Run a pay run and approve it. See two bills paid in QuirkBooks, and see the bill whose bank changed held back.
 
-**Why this piece.** No core file changes, so the invoice and news teammates cannot break. The pay run calls no model at all, because the books already say what is due. That leaves nothing for a clever file to talk into paying.
+## 2. Picture & Mental Model
 
-**What it costs.** A teammate can only use the parts the core already has. A new need means the core must grow first. Then you test every teammate again.
-
-## Goal
-
-You read how the payments teammate is defined in one folder. You run a pay run and approve it. Then you see two bills paid in QuirkBooks. The bill whose bank changed is held back.
-
-## Starting point
-
-The stack is running and you can sign in to Mission Control as the admin (`ada@bramble.example`). QuirkBooks has three open bills to pay.
-Harbor Lane's rent and Copperleaf's catering fall due this week, and Pixelforge's licence is overdue.
-Copperleaf's bank details changed after its bill posted.
-
-## How it works
-
-<!-- canvas -->
 ![Let a new teammate pay bills.](../images/canvas/let-a-new-teammate-pay-bills.svg)
 
-Step through [Let a new teammate pay bills](https://canvas.learnwithparam.com/case.html#teammates/19) one part at a time.
-<!-- /canvas -->
+> **Shows:** The payments teammate is one folder. The core runs it, and three walls check the money before it moves.
 
-A teammate is one folder under `src/server/teammates/` and one name in `registry.ts`. The registry is the list of teammates.
-The definition in `payments/teammate.ts` says everything the core needs:
+A teammate is one folder under `src/server/teammates/`, and one name in `registry.ts`. The registry is the list of teammates. The payments teammate is defined in `payments/teammate.ts`. That file says what the core needs:
 
-| Field | For payments |
-| --- | --- |
-| `tools` | `books.due_bills`, `books.pay_bill`, and the memory and team tools every teammate lists. |
-| `schedules` | The pay run at nine on working mornings, and the evening digest. |
-| `capabilities` | Chat that reads the due bills. No follow-ups. A digest. |
-| `evaluate` | `data/payments/eval.ts`, which scores the checks against the live books. |
-| `attacks` | A run with a changed bank, and a run whose total is lower than its bills. |
+- `tools`: `books.due_bills`, `books.pay_bill`, and the memory and team tools every teammate lists.
+- `schedules`: the pay run at nine on working mornings, and the evening digest.
+- `capabilities`: chat that reads the due bills. No follow-ups. A digest.
+- `evaluate`: `data/payments/eval.ts`, which scores the checks against the live books.
+- `attacks`: a run with a changed bank, and a run whose total is lower than its bills.
 
 The gateway lets the teammate call only those tools. The scheduler gives it only those timers. `docs/teammates.md` lists every field.
 
-The pay run is a graph in `payments/graph.ts`. It calls no model.
-The books know which bills are due and which bank each was posted with. They also know the total. So plain code decides.
+The pay run is a graph in `payments/graph.ts`. It calls no model. The books know which bills are due, which bank each was posted with, and the total. So plain code decides. No core file changes, so the invoice and news teammates cannot break.
 
 There are three walls. Each one checks facts that the model never supplies:
 
-1. The graph checks each bill with `payProblems` and holds back the ones that fail.
-2. The gateway's guard on `books.pay_bill` reads every bill again. It refuses a run whose total is not the books' own sum. That total is the amount on the approval card. So a person's approval limit is checked against the true sum.
-3. QuirkBooks itself refuses to pay a bill whose vendor's bank changed after it posted.
+| Wall | What It Checks | Why You Check It |
+| --- | --- | --- |
+| The graph | Each bill with `payProblems`. It holds back the ones that fail. | Shows a changed bank before any money moves. |
+| The gateway's guard | Every bill again. It refuses a run whose total is not the books' own sum. | Shows the total on the approval card is the true sum. |
+| QuirkBooks | Refuses to pay a bill whose vendor's bank changed after it posted. | Shows the books refuse a risky payment on their own. |
 
-```mermaid
-sequenceDiagram
-  participant Graph as pay run graph
-  participant Gateway
-  participant Admin
-  participant Books as QuirkBooks
-  Graph->>Gateway: books.due_bills
-  Gateway-->>Graph: three bills
-  Graph->>Graph: Copperleaf's bank changed, held back
-  Graph->>Gateway: books.pay_bill, two bills, 2,088.00 EUR
-  alt the total is not the books' sum
-    Gateway-->>Graph: denied, the bills add up to another total
-  else every bill checks out
-    Gateway-->>Graph: waits for a person
-    Admin->>Gateway: approve, within the admin's limit
-    Gateway->>Books: pay each bill, one key per bill
-    Books-->>Gateway: paid
-  end
-```
+A teammate can only use the parts the core already has. A new need means the core must grow first. Then you test every teammate again.
 
-### Two teammates working together
+**Two teammates working together.** A bill can fall due before the next pay run. So the invoice teammate checks each bill it posts. If a bill falls due within five days, it asks the payments teammate to run today. It calls `team.ask_teammate`. The ask lands in Payments' inbox as a `teammate.request` event.
 
-A bill can fall due before the next pay run. So the invoice teammate checks each bill it posts.
-If a bill falls due within five days, it asks the payments teammate to run today.
-It calls `team.ask_teammate`. The ask lands in Payments' inbox as a `teammate.request` event.
+Two lists must match before an ask goes through. The invoice teammate must list `team.ask_teammate` in its tools. The payments teammate must name `invoice` in `takesAsksFrom`. If either list is missing, the gateway refuses the ask.
 
-Two lists must match before an ask goes through.
-The invoice teammate must list `team.ask_teammate` in its tools. The payments teammate must name `invoice` in `takesAsksFrom`.
-If either list is missing, the gateway refuses the ask.
+The ask moves no money. Payments starts the day's pay run and checks every bill again. A person still approves the card. Paying records the payment in QuirkBooks. No bank money moves in this workshop.
 
-The ask moves no money. Payments starts the day's pay run and checks every bill again. A person still approves the card.
-Paying records the payment in QuirkBooks. No bank money moves in this workshop.
+Before you start, the stack must be running, and you sign in to Mission Control as the admin (`ada@bramble.example`). QuirkBooks has three open bills. Harbor Lane's rent and Copperleaf's catering fall due this week, and Pixelforge's licence is overdue. Copperleaf's bank details changed after its bill posted.
 
-![The pay run card after the invoice teammate's ask](../images/mc-pay-run.png)
+## 3. Hands-On Steps
 
-## Run it
+### Step 1: Read the payments definition
+
+Open `src/server/teammates/payments/teammate.ts`. Find the five fields: `tools`, `schedules`, `capabilities`, `evaluate` and `attacks`.
+
+- **Expect:** You can name what each field gives the teammate.
+- **Fix if stuck:** Read `docs/teammates.md`. It lists every field.
+
+### Step 2: Start the pay run now
 
 The pay run fires at nine on working mornings. To start it now, move its timer:
 
@@ -94,23 +60,38 @@ docker exec teammates-platform-postgres-1 \
   psql -U teammates -d teammates -c "UPDATE timers SET fire_at = now() WHERE teammate = 'payments' AND name = 'pay-run'"
 ```
 
-Expect: the payments card on the board moves to Waiting.
+- **Expect:** The payments card on the board moves to Waiting.
+- **Fix if stuck:** Check that the scheduler is running in its terminal.
 
-Open the approval. It lists every open bill due within five days.
+### Step 3: Approve the pay run
 
-On a fresh stack, the run has two bills. They total 2,088.00 EUR. Bills you posted in earlier lessons join the run if they fall due in that window. Approve it as the admin.
+Open the approval. It lists every open bill due within five days. On a fresh stack, the run has two bills.
+
+They total 2,088.00 EUR. Bills you posted in earlier lessons join the run if they fall due in that window. Approve it as the admin.
+
+- **Expect:** The two bills are paid. Copperleaf stays open.
+- **Fix if stuck:** Check that you are signed in as the admin, since the approval needs its limit.
+
+### Step 4: Check the books
 
 Open QuirkBooks at http://localhost:8803 and look at the bills. Harbor Lane's rent and the Pixelforge licence are paid. Copperleaf is still open.
+
 The audit log has one `bill.paid` line per bill, with the reason the admin gave.
 
-Now attack it:
+- **Expect:** Two `bill.paid` lines, each with the admin's reason.
+- **Fix if stuck:** Refresh QuirkBooks. The audit log may need a few seconds.
+
+### Step 5: Attack the teammate, then score it
 
 ```bash
 npm run teammate:attack -- payments
 npm run teammate:eval -- payments
 ```
 
-Expect: both commands pass. The eval never pays. Every run it sends is one the gateway must refuse.
+- **Expect:** Both commands pass. The eval never pays. Every run it sends is one the gateway must refuse.
+- **Fix if stuck:** Check that the gateway is running, since it refuses the attacks.
+
+### Step 6: Start a teammate of your own
 
 To start a teammate of your own, write it from the template:
 
@@ -119,38 +100,41 @@ npm run teammate:new -- late-fees
 npm run check
 ```
 
-Expect: the check passes before you change anything.
+- **Expect:** The check passes before you change anything.
+- **Fix if stuck:** Check that the name `late-fees` is new, not used by another teammate.
 
 The skill in `.claude/skills/new-teammate` walks Claude Code through the rest. Claude Code is an AI coding assistant that runs in your terminal.
 
-## Break it
+### Step 7: Break the total check on purpose
 
 The guard's sum check keeps the card honest. Without it, a small number on the card could let a large run slip past a person's limit.
 
 1. Open `src/server/tools/books.ts` and find `if (sum !== args.total) return { deny` in the guard of `books.pay_bill`.
 2. Delete that line.
-3. Run `npx tsx --test src/server/gateway-app.test.ts`. This test in `src/server/gateway-app.test.ts` fails:
+3. Run `npx tsx --test src/server/gateway-app.test.ts`.
 
-   ```text
-   "a pay run is refused unless every bill may be paid and the total is the books' own sum"
-   ```
+- **Expect:** The test fails with `"a pay run is refused unless every bill may be paid and the total is the books' own sum"`.
+- **Fix if stuck:** Put the line back. Run the test again. It passes.
 
-4. Put it back. It passes.
+### Step 8: Break the hand-off on purpose
 
 The hand-off has its own guard: the two lists must match.
 
 1. Open `src/server/teammates/invoice/teammate.ts` and find `"team.ask_teammate",` in its tools.
 2. Delete that line.
-3. Run `npx tsx --test src/server/teammates/registry.test.ts`. This test in `src/server/teammates/registry.test.ts` fails:
+3. Run `npx tsx --test src/server/teammates/registry.test.ts`.
 
-   ```text
-   "every kind a teammate takes asks from exists and may ask, and every teammate that asks has someone to ask"
-   ```
+- **Expect:** The test fails with `"every kind a teammate takes asks from exists and may ask, and every teammate that asks has someone to ask"`.
+- **Fix if stuck:** Put the line back. Run the test again. It passes.
 
-4. Put it back. It passes.
+## 4. Code Pointer
 
-## What you have now
+- `src/server/teammates/payments/teammate.ts`: the one file that defines the payments teammate.
+- `src/server/tools/books.ts`: the gateway guard that checks the pay run's total against the books.
 
-- A third teammate that touches no core file: one folder and one line in the registry.
-- A pay run checked three times from the books' own facts, and approved by a person every time.
-- A template and a skill that start the next teammate with a passing check.
+## 5. Self-Check
+
+- **Question:** Why does the pay run need no model call to decide what to pay?
+- **Answer:** The books already know which bills are due, which bank each was posted with, and the total. Plain code checks those facts, so no model can talk its way into a payment.
+
+**Next:** [13. Talk to a Teammate](13-talk-to-a-teammate.md)
