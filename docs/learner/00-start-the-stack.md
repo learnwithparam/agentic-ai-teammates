@@ -2,9 +2,9 @@
 
 ## 1. Hook & Goal
 
-**The problem:** An invoice teammate posts bills only when its parts are running. Those parts are Postgres, Keycloak, OpenFGA, MinIO and several processes. If one is missing, the teammate waits, and the first bill can sit unread until morning.
+**The problem:** You cannot meet the teammates until the stack runs. Each part must start first, or the teammates have nowhere to read, store or post.
 
-**Your goal:** Start every part of the system, check that each one answers, and see a process refuse to start without its key.
+**Your goal:** Run the stack, check that each part answers, and meet the parts your teammates use.
 
 ## 2. Picture & Mental Model
 
