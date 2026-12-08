@@ -1,24 +1,14 @@
 # Route each call to the right model
 
-## Why
+## 1. Hook & Goal
 
-**What breaks.** Every call goes to the strongest model, so every bill pays the highest price. Send every call to the cheapest one instead, and it misses the risky bill.
+**The problem:** One strong model for every call costs too much. One cheap model for every call misses the hard cases. A bill that grows shows the first. An invoice that posts when it should wait shows the second.
 
-**The piece we add.** A router: plain code that picks a quick model or a deep one for each call. It looks at the kind of task, its risk and the money left today.
+**Your goal:** You read the routing rules and see spend per teammate. You also compare three routing setups on the same invoices.
 
-**Why this piece.** Easy work stays cheap. A broken answer on the quick model is tried again on the deep one. For example, broken output from a read goes to the deep model. When the day's money is gone, a person takes over.
+**Before you start:** The stack is running, and several invoices have been through the board.
 
-**What it costs.** You must test each kind of task before you trust the quick model with it.
-
-## Goal
-
-You read the routing rules and see spend per teammate. You also compare three routing setups on the same invoices.
-
-## Starting point
-
-The stack is running, and several invoices have been through the board.
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Send easy work to a cheaper model.](../images/canvas/send-easy-work-to-a-cheaper-model.svg)
@@ -63,13 +53,34 @@ sequenceDiagram
   end
 ```
 
-## Run it
+| Setup | What it does | Why you check it |
+|---|---|---|
+| routed | Picks the tier for each call | It is the setup in this lesson |
+| fast-only | Uses the quick check alone | It is cheap but misses a case |
+| strong-only | Uses the deeper look alone | It is right but costs more |
+| Budget | A daily limit for each teammate | A person takes over when it runs out |
+
+**The piece we add.** A router: plain code that picks a quick model or a deep one for each call. It looks at the kind of task, its risk and the money left today.
+
+**Why this piece.** Easy work stays cheap. A broken answer on the quick model is tried again on the deep one. For example, broken output from a read goes to the deep model. When the day's money is gone, a person takes over.
+
+**What it costs.** You must test each kind of task before you trust the quick model with it.
+
+## 3. Hands-On Steps
+
+### Step 1: Read the spend page
 
 Open Spend in Mission Control. It shows each teammate's cost per day against its budget.
 
 ![Spend per teammate](../images/mc-spend.png)
 
 > **Shows:** spend per teammate.
+
+Expect: a cost for each day for each teammate, next to its budget.
+
+**Fix if stuck:** If Spend is empty, send a few invoices first.
+
+### Step 2: Score the three setups
 
 Score the three setups on all fifteen invoice cases, with real model calls:
 
@@ -94,7 +105,9 @@ But the scoreboard counts the missed screen as wrong.
 Routing gets the same score as the deeper look alone, for about two thirds of the cost.
 Your numbers will differ a little from run to run.
 
-## Break it
+**Fix if stuck:** If the run fails on a key, check `OPENROUTER_API_KEY` in `.env`.
+
+### Step 3: Break it and watch the test fail
 
 The step-up after a schema failure keeps a garbled answer from reaching the checks. A garbled answer is one the code cannot read.
 
@@ -108,8 +121,25 @@ The step-up after a schema failure keeps a garbled answer from reaching the chec
 
 4. Put it back. It passes.
 
-## What you have now
+**Expect:** the test named above fails. It passes again when you put the line back.
+
+**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+
+## 4. Code Pointer
+
+- `src/server/router.ts` is the file you change in the last step.
+- `src/server/router.test.ts` holds the test that fails.
+
+**What you have now:**
 
 - One plain function that picks the tier, with a reason for every choice.
 - Cost is recorded per call. Each teammate has a daily budget. A person takes over when the budget runs out.
 - A scoreboard that shows what routing buys you.
+
+## 5. Self-Check
+
+**Question:** Why route calls to different models?
+
+**Answer:** Routing gets the same score as the strong model alone, for about two thirds of the cost. A plain function picks the tier and gives a reason for each choice.
+
+**Next:** [Follow up on time and remember what people decided](08-remember-and-follow-up.md).

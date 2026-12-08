@@ -1,21 +1,12 @@
 # Deploy the teammates to a server
 
-## Why
+## 1. Hook & Goal
 
-**What breaks.** You close the laptop lid, and the teammates stop. A bill arrives at night, and nothing reads it.
+**The problem:** A setup that works on your laptop can fail on a server. You would see a process that is down. You might see a sign-in that points to localhost. You might see a hook that Google cannot reach. The same image and settings must run in both places.
 
-**The piece we add.** A server that stays on. An image is a packed copy of the app. It starts once for each process. Caddy is the only open port: it handles https and passes each name to its process.
+**Your goal:** You run every process from one image, as on a server. Then you put a real domain with TLS in front of it. Last, you can point the invoice teammate at a real Gmail inbox and Google Drive.
 
-**Why this piece.** Each process stays small and restarts on its own. A real company's mail can now reach the teammate at any hour.
-
-**What it costs.** Every address changes: sign-in, the board and the apps' notices. For example, the apps may still send notices to your laptop. Nothing reports that the server never heard.
-
-## Goal
-
-You run every process from one image, as on a server. Then you put a real domain with TLS in front of it.
-Last, you can point the invoice teammate at a real Gmail inbox and Google Drive.
-
-## Starting point
+**Before you start:** 
 
 The stack from [Start the stack](00-start-the-stack.md) is running. You have a server with Docker.
 
@@ -27,7 +18,7 @@ The names are the domain itself, plus four more:
 - `drive.` for LDrive
 - `books.` for QuirkBooks
 
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Keep the teammate running on a server.](../images/canvas/keep-the-teammate-running-on-a-server.svg)
@@ -81,7 +72,22 @@ sequenceDiagram
   end
 ```
 
-## Run it
+| Piece | What it does | Why you check it |
+|---|---|---|
+| Image | One image for every process | Laptop and server run the same code |
+| Proxy | One door in, with TLS | Every other port stays closed |
+| `PUBLIC_DOMAIN` | Sets the https addresses | Sign in and hooks follow your domain |
+| Google account | Optional real Gmail and Drive | The teammate itself does not change |
+
+**The piece we add.** A server that stays on. An image is a packed copy of the app. It starts once for each process. Caddy is the only open port: it handles https and passes each name to its process.
+
+**Why this piece.** Each process stays small and restarts on its own. A real company's mail can now reach the teammate at any hour.
+
+**What it costs.** Every address changes: sign-in, the board and the apps' notices. For example, the apps may still send notices to your laptop. Nothing reports that the server never heard.
+
+## 3. Hands-On Steps
+
+### Step 1: Run every process from the image
 
 First, run every process from the image on your laptop. Stop the ones you started by hand, then:
 
@@ -93,6 +99,10 @@ docker compose -f deploy/docker-compose.yml ps
 Expect: `ps` lists every process as Up. The five with a web port show healthy.
 
 Send an invoice as in [Meet the apps your teammates work in](01-meet-the-world.md), and the worker takes it.
+
+**Fix if stuck:** If a process is not Up, run `docker compose -f deploy/docker-compose.yml logs` for its last lines.
+
+### Step 2: Set up the server
 
 On the server, clone the repo. Add your OpenRouter key, then run `npm run setup`.
 
@@ -106,6 +116,10 @@ docker compose -f deploy/docker-compose.yml --profile public up -d --build --wai
 
 Expect: the command returns once every container is healthy.
 
+**Fix if stuck:** If setup stops, read its last line. It names the setting that is missing.
+
+### Step 3: Sign in at your domain and open the console tunnel
+
 Open your domain and sign in. Keycloak is now at `auth.` in front of your domain.
 Only its sign-in pages are public. 
 
@@ -118,7 +132,9 @@ ssh -L 8190:localhost:8190 you@your-server
 
 Expect: the terminal stays open. Keep it open while you use the console.
 
-### Read a real Google account
+**Fix if stuck:** If sign in does not load, check that your DNS names point at the server.
+
+### Step 4: Read a real Google account
 
 The invoice teammate can read Gmail and Google Drive instead of LMail and LDrive. It asks them the same questions, so the teammate does not change.
 QuirkBooks stays the books. One Google account serves one company.
@@ -152,7 +168,9 @@ Look in Sent before you send it again by hand.
 Keep two things safe. The `.env` file holds every secret.
 The Postgres and MinIO volumes hold every invoice, run and memory note. A volume is the saved data that Docker keeps for a container.
 
-## Break it
+**Fix if stuck:** If Google cannot reach the hook, check that `HOOKS_URL` is your https domain.
+
+### Step 5: Break it and watch the test fail
 
 The gateway must move a watch when the hooks address changes. Otherwise an invoice can vanish after a move.
 
@@ -166,9 +184,26 @@ The gateway must move a watch when the hooks address changes. Otherwise an invoi
 
 4. Put it back. It passes.
 
-## What you have now
+**Expect:** the test named above fails. It passes again when you put the line back.
+
+**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+
+## 4. Code Pointer
+
+- `src/server/subscriptions.ts` is the file you change in the last step.
+- `src/server/subscriptions.test.ts` holds the test that fails.
+
+**What you have now:**
 
 - Every process from one image, restarted by Docker when it stops.
 - There is one door in, with TLS. Every other port is closed to the internet.
 - Addresses that follow your domain, and watches that follow the hooks address.
 - The same teammate reading a real Gmail inbox and Drive, if you choose.
+
+## 5. Self-Check
+
+**Question:** What moves from your laptop to the server?
+
+**Answer:** The same image and the same settings. The setup script writes the addresses from your domain. One door in carries TLS, and every other port stays closed.
+
+**Next:** [Build a payments teammate from one definition](12-build-a-payments-teammate.md).

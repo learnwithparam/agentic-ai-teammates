@@ -1,24 +1,14 @@
 # Read an invoice with a graph you can trace
 
-## Why
+## 1. Hook & Goal
 
-**What breaks.** Say the whole job is one long prompt, the text you send to a model. The answer is wrong, and you cannot tell which part failed. A file can also say "pay now" and be obeyed.
+**The problem:** When an invoice goes wrong, the answer alone does not say which step failed. The card shows a result, and no log lines up with the model calls behind it. You need one trace for each run to see every step.
 
-**The piece we add.** A graph: fixed steps that run in order. Each step is a node. Plain code fetches the file and looks up the vendor. A model screens the file for hidden orders and reads out its fields.
+**Your goal:** You follow one invoice through the graph. Then you find the same run in Langfuse as one trace.
 
-**Why this piece.** Each model call stays small. The state is saved after every node, and a trace records each node with its cost. A trace is the record of one run. For example, it shows which node broke and what it cost.
+**Before you start:** The stack and Langfuse are running. You can sign in to Langfuse at http://localhost:3100 as `admin@bramble.example`. Its password is `LANGFUSE_INIT_USER_PASSWORD` in `langfuse/.env`.
 
-**What it costs.** A new kind of document needs new steps. A file that gives orders is set aside for a person, and nothing in it is posted.
-
-## Goal
-
-You follow one invoice through the graph, then find the same run in Langfuse as a single trace.
-
-## Starting point
-
-The stack and Langfuse are running. You can sign in to Langfuse at http://localhost:3100 as `admin@bramble.example`. Its password is `LANGFUSE_INIT_USER_PASSWORD` in `langfuse/.env`.
-
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Split the job into fixed steps.](../images/canvas/split-the-job-into-fixed-steps.svg)
@@ -70,7 +60,22 @@ sequenceDiagram
   Note over Worker,Langfuse: without the header, each gateway call is a lone trace with no run
 ```
 
-## Run it
+| Piece | What it does | Why you check it |
+|---|---|---|
+| Graph | Fixed steps in code, with small model calls | You can trace each step |
+| Thread | One for each invoice, saved after every node | A run carries on after a pause |
+| Trace | One for each run, across two processes | You see each call under one root |
+| Middleware | Joins the gateway's calls to the run | Without it the trace splits in two |
+
+**The piece we add.** A graph: fixed steps that run in order. Each step is a node. Plain code fetches the file and looks up the vendor. A model screens the file for hidden orders and reads out its fields.
+
+**Why this piece.** Each model call stays small. The state is saved after every node, and a trace records each node with its cost. A trace is the record of one run. For example, it shows which node broke and what it cost.
+
+**What it costs.** A new kind of document needs new steps. A file that gives orders is set aside for a person, and nothing in it is posted.
+
+## 3. Hands-On Steps
+
+### Step 1: Send an invoice and open its card
 
 ```bash
 npm run invoices:send -- 03-harbor-rent
@@ -84,10 +89,18 @@ Open the card to see each node in the drawer.
 
 > **Shows:** the run drawer.
 
+**Fix if stuck:** If the card does not move, check that the worker and the gateway are running.
+
+### Step 2: Find the trace in Langfuse
+
 Then open Langfuse at http://localhost:3100 and pick the newest trace.
 It holds the run. It holds each model call, with its tokens and cost. It also holds each tool call. All of them sit under one root, which is the top item of the trace.
 
-## Break it
+Expect: the newest trace holds the run. It lists each model call with its cost and each tool call under one root.
+
+**Fix if stuck:** If Langfuse asks you to sign in, use the login from `langfuse/.env`.
+
+### Step 3: Break it and watch the test fail
 
 One line of middleware joins the gateway's calls to the run. Middleware is code that runs on each web request before the handler does its work.
 
@@ -101,8 +114,25 @@ One line of middleware joins the gateway's calls to the run. Middleware is code 
 
 4. Put it back. It passes.
 
-## What you have now
+**Expect:** the test named above fails. It passes again when you put the line back.
+
+**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+
+## 4. Code Pointer
+
+- `src/server/gateway-app.ts` is the file you change in the last step.
+- `src/server/gateway-app.test.ts` holds the test that fails.
+
+**What you have now:**
 
 - A graph with fixed steps in code and small model calls.
 - A thread per invoice, saved after every node.
 - One trace per run, across two processes.
+
+## 5. Self-Check
+
+**Question:** What does one trace for each run hold?
+
+**Answer:** Every model call with its tokens and cost. Every tool call too. All sit under one root. One line of middleware joins the two processes.
+
+**Next:** [Check every invoice before it posts](05-check-before-you-post.md).

@@ -1,25 +1,17 @@
 # Start the stack
 
-## Why
+## 1. Hook & Goal
 
-**What breaks.** A company gets bills as files, all day and all night. A person has to open each one, check it against the books and type it in. A wrong bank number sends money to a stranger.
+**The problem:** A lesson run on a half started stack fails far from the real cause. A page loads blank, or a call times out. Nothing says that Langfuse was never started. Without a check, you cannot tell a broken lesson from a service that is not up.
 
-**The piece we add.** A teammate is a program that does this job. This lesson starts what it runs on. That is the apps, a database and sign-in. It is also a few processes. A process is one running program with its own settings.
+**Your goal:** Every service and process is up and healthy. You have seen a process refuse to start without a key.
 
-**Why this piece.** Each process checks its settings as it starts. For example, a gateway with no model key stops at once and names the missing setting. Without that check, you find out when the first bill arrives at night.
-
-**What it costs.** Many parts must run before the first bill can move. One setup command writes the secrets and starts the parts, so you do not type them.
-
-## Goal
-
-Every service and process is up and healthy. You have seen a process refuse to start without a key.
-
-## Starting point
+**Before you start:** 
 
 You have cloned this repo. You need Node 22.18 or newer, Docker and an OpenRouter key.
 OpenRouter is the service that runs the AI models. You get a key from it.
 
-## How it works
+## 2. Picture & Mental Model
 
 <!-- canvas -->
 ![Start the parts of the system.](../images/canvas/start-the-parts-of-the-system.svg)
@@ -56,7 +48,22 @@ sequenceDiagram
   end
 ```
 
-## Run it
+| Piece | What it does | Why you check it |
+|---|---|---|
+| Postgres and Keycloak | Store data and sign people in | Every app needs both |
+| LMail, LDrive and QuirkBooks | The three apps your teammates work in | Teammates need real apps |
+| Mission Control | Gateway, worker, scheduler, dispatcher and web | Each one must answer |
+| The settings file | One place that reads settings | It refuses to start with a gap |
+
+**The piece we add.** A teammate is a program that does this job. This lesson starts what it runs on. That is the apps, a database and sign-in. It is also a few processes. A process is one running program with its own settings.
+
+**Why this piece.** Each process checks its settings as it starts. For example, a gateway with no model key stops at once and names the missing setting. Without that check, you find out when the first bill arrives at night.
+
+**What it costs.** Many parts must run before the first bill can move. One setup command writes the secrets and starts the parts, so you do not type them.
+
+## 3. Hands-On Steps
+
+### Step 1: Install and set up
 
 ```bash
 npm install
@@ -65,6 +72,10 @@ npm run setup
 
 Expect: both commands end without an error, and `.env` now exists.
 
+**Fix if stuck:** If `npm install` fails, check `node --version`. It must be 22.18 or newer.
+
+### Step 2: Start Langfuse
+
 Add your OpenRouter key to `.env` as `OPENROUTER_API_KEY`. Then start Langfuse, the tool that records every run:
 
 ```bash
@@ -72,6 +83,10 @@ npm run langfuse:up
 ```
 
 Expect: the command returns once the Langfuse containers are healthy.
+
+**Fix if stuck:** If the key is refused, remove any spaces or quotes around it in `.env`.
+
+### Step 3: Start the apps and Mission Control
 
 Start the three apps your teammates work in and the five Mission Control processes. Use one terminal for each:
 
@@ -88,6 +103,10 @@ npm run web
 
 Expect: each terminal stays open and runs until you stop it.
 
+**Fix if stuck:** If a terminal closes at once, read its last line. It names the setting that is missing.
+
+### Step 4: Check that every process answers
+
 Check that each one answers:
 
 ```bash
@@ -103,12 +122,23 @@ A process you start while Postgres is still starting waits up to two minutes for
 If Keycloak is slow to start, each app logs that it is waiting and tries again.
 
 If Postgres keeps restarting, Docker has too little memory. Stop the other stacks you are not using, or give Docker more memory.
+
+**Fix if stuck:** If a port gives `503`, Postgres or storage is down. Run `docker ps` and start what is missing.
+
+### Step 5: Sign in to Mission Control
+
 Open http://localhost:8790 and sign in as `ada@bramble.example`.
 The password is `SEED_USER_PASSWORD` in `.env`.
 
 ![Mission Control after sign-in](../images/board.png)
 
-> **Shows:** mission Control after sign-in.
+> **Shows:** Mission Control after sign-in.
+
+Expect: Mission Control opens on the board after you sign in.
+
+**Fix if stuck:** If sign in fails, check `SEED_USER_PASSWORD` in `.env` and try again.
+
+### Step 6: Reset to a clean morning
 
 To give a demo, start from a clean morning:
 
@@ -120,7 +150,9 @@ Expect: the command empties the teammates' work and sends six invoices.
 
 It runs only when `.env` has `DEMO_RESET=yes`.
 
-## Break it
+**Fix if stuck:** If nothing happens, check that `.env` has `DEMO_RESET=yes`.
+
+### Step 7: Break it and watch the test fail
 
 An empty value is as bad as a missing one. With `OPENROUTER_API_KEY=` and nothing after it, the gateway would start. Then it would fail on the first call.
 
@@ -134,7 +166,16 @@ An empty value is as bad as a missing one. With `OPENROUTER_API_KEY=` and nothin
 
 4. Put the line back and run the test again. It passes.
 
-## What you have now
+**Expect:** the test named above fails. It passes again when you put the line back.
+
+**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+
+## 4. Code Pointer
+
+- `src/server/env.ts` is the file you change in the last step.
+- `src/server/env.test.ts` holds the test that fails.
+
+**What you have now:**
 
 - Postgres and Keycloak are running.
 - OpenFGA and MinIO are running.
@@ -144,3 +185,11 @@ An empty value is as bad as a missing one. With `OPENROUTER_API_KEY=` and nothin
 - `npm run e2e` is a browser test. It checks the admin's view.
 - It checks the approver's view.
 - It checks the viewer's view.
+
+## 5. Self-Check
+
+**Question:** Why does a process refuse to start when one setting is empty?
+
+**Answer:** An empty value is as bad as a missing one. The settings file stops the process at the start, with a message. So the fault shows up at once, not on the first model call.
+
+**Next:** [Meet the apps your teammates work in](01-meet-the-world.md).

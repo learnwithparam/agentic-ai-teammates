@@ -460,6 +460,70 @@ export function layoutProblems(file: string, page: string): Problem[] {
   return problems;
 }
 
+// A lesson page under docs/learner has five parts, in this order. This mirrors shapeProblems in the teach repo.
+export const PARTS = ["1. Hook & Goal", "2. Picture & Mental Model", "3. Hands-On Steps", "4. Code Pointer", "5. Self-Check"];
+export const HOOK_HEADING = `## ${PARTS[0]}`;
+
+function sectionsOf(text: string): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  let current: string | null = null;
+  let fenced = false;
+  for (const line of text.split("\n")) {
+    if (line.startsWith("```")) fenced = !fenced;
+    const heading = fenced ? null : /^## (.+)$/.exec(line);
+    if (heading) {
+      current = heading[1].trim();
+      out[current] = [];
+    } else if (current) out[current].push(line);
+  }
+  return out;
+}
+
+export function lessonShapeProblems(file: string, text: string): Problem[] {
+  const sections = sectionsOf(withoutFrontMatter(text));
+  const found = Object.keys(sections);
+  const messages: string[] = [];
+  if (found.join("|") !== PARTS.join("|")) {
+    messages.push(`the ## headings are "${found.join('", "')}"; a lesson page has exactly "${PARTS.join('", "')}", in that order`);
+    return messages.map((message) => ({ file, message }));
+  }
+  const body = (part: string) => sections[part].join("\n");
+  const hook = body(PARTS[0]);
+  if (!/\*\*The problem:\*\*/.test(hook)) messages.push('part 1 needs a line that starts "**The problem:**" with the real fault a learner hits without this step');
+  if (!/\*\*Your goal:\*\*/.test(hook)) messages.push('part 1 needs a line that starts "**Your goal:**" with what the learner finishes with');
+  const picture = body(PARTS[1]);
+  if (!/^!\[[^\]]*\]\([^)]+\)/m.test(picture) && !/```mermaid/.test(picture)) messages.push("part 2 needs one picture or diagram, with its caption under it");
+  if (!/^\|.*\|\s*$/m.test(picture) || !/^\|[\s:|-]+\|\s*$/m.test(picture)) messages.push("part 2 needs a table that says what each piece shows and why a learner checks it");
+  const steps = body(PARTS[2]).split(/^### /m).slice(1);
+  if (steps.length === 0) messages.push('part 3 needs at least one "### Step N: ..." heading');
+  for (const step of steps) {
+    const title = step.split("\n")[0].trim();
+    if (!/^Step \d+: \S/.test(title)) messages.push(`step heading "### ${title.slice(0, 40)}" must read "### Step N: what you do"`);
+    if (!/\*\*Expect:\*\*/.test(step) && !/^Expect:/m.test(step)) messages.push(`step "${title.slice(0, 40)}" has no Expect line`);
+    if (!/\*\*Fix if stuck:\*\*/.test(step)) messages.push(`step "${title.slice(0, 40)}" has no "**Fix if stuck:**" line`);
+  }
+  if (!/`[^`]+`/.test(body(PARTS[3]))) messages.push("part 4 names the one or two files where this lives, in backticks");
+  const check = body(PARTS[4]);
+  if (!/\*\*Question:\*\*/.test(check)) messages.push('part 5 needs a "**Question:**" line');
+  if (!/\*\*Answer:\*\*/.test(check)) messages.push('part 5 needs an "**Answer:**" line right under the question');
+  return messages.map((message) => ({ file, message }));
+}
+
+// Once one lesson page has the first heading, every lesson page needs all five parts.
+// So a half moved repo fails and does not pass quietly.
+function lessonPages(): string[] {
+  const folder = join(ROOT, "docs", "learner");
+  try {
+    return readdirSync(folder).filter((name) => /^\d\d-.*\.md$/.test(name)).map((name) => join(folder, name));
+  } catch {
+    return [];
+  }
+}
+
+function fivePartRepo(): boolean {
+  return lessonPages().some((file) => readFileSync(file, "utf8").includes(HOOK_HEADING));
+}
+
 export function teachProblems(file: string, page: string, gradeLimit: number): Problem[] {
   const markdown = withoutFrontMatter(page);
   const problems: Problem[] = [];
@@ -541,7 +605,14 @@ if (import.meta.main) {
       : markdownFiles(ROOT);
   const readProblems = (file: string) => problemsIn(file, readFileSync(file, "utf8"), gradeLimit);
   const problemsInFile = readProblems;
-  const problems = files.flatMap((file) => [...problemsInFile(file), ...teachProblems(file, readFileSync(file, "utf8"), gradeLimit), ...checkSeededNames(file, readFileSync(file, "utf8"))]);
+  const lessons = new Set(lessonPages());
+  const fiveParts = fivePartRepo();
+  const problems = files.flatMap((file) => [
+    ...problemsInFile(file),
+    ...teachProblems(file, readFileSync(file, "utf8"), gradeLimit),
+    ...checkSeededNames(file, readFileSync(file, "utf8")),
+    ...(fiveParts && lessons.has(file) ? lessonShapeProblems(file, readFileSync(file, "utf8")) : []),
+  ]);
   for (const problem of problems) {
     console.error(`${relative(ROOT, problem.file)}: ${problem.message}`);
   }
