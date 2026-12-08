@@ -63,7 +63,7 @@ docker exec teammates-platform-postgres-1 \
   psql -U teammates -d teammates -c "SELECT name, cron, fire_at, status FROM timers ORDER BY fire_at"
 ```
 
-- **Expect:** The standing schedules are listed. There is also one reminder timer, set for a day ahead.
+- **Expect:** The standing schedules are listed. There is also one `remind:` timer, set for a day ahead.
 - **Fix if stuck:** Check that the stack from the first lesson is still running.
 
 Psql is the Postgres command line. You do not need it to see this. Mission Control shows the same timers in Step 3.

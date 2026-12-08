@@ -40,7 +40,7 @@ A new teammate starts with drafts only. It moves on when you trust it.
 
 Settings shows the last 14 days. It counts what the teammate sent on its own. It counts what people sent or threw away. It also counts what still waits. Use those numbers to decide.
 
-Each teammate also has an **eval**. An eval is a test that scores how well the teammate answers. The teammate's score must be good before you let it send on its own.
+Each teammate also has an **eval**. An eval is a test that scores how well the teammate answers. You run it with `npm run teammate:eval -- <kind>`. The teammate's score must be good before you let it send on its own.
 
 A message leaves a little later. For the first days, a person reads every draft.
 

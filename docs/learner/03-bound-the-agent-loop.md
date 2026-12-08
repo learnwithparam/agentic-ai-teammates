@@ -24,8 +24,16 @@ The key rule is simple. **The model only asks. Our code does every action.** Our
 | Word | What It Means | Why You Check It |
 | --- | --- | --- |
 | **Gateway** | The one program that holds the keys. | Every model call and tool call goes through it. |
-| **Stop reason** | The reason a run ended. | One of sent, nothing to send, deferred, handed to a person, or failed. |
+| **Stop reason** | The reason a run ended. | Each run ends with exactly one stop reason. |
 | **Caps** | Hard limits for each run. | A run that breaks a cap stops and goes to a person. |
+
+The stop reasons are these.
+
+- `sent`: the run sent its reply.
+- `nothing_to_send`: there was no reply to send.
+- `deferred`: the run waits to try again later.
+- `failed`: the run did not finish.
+- `handed_to_human`: a person takes over.
 
 The worker turns each batch of inbox events into one run. The code is in `src/server/run.ts`. Every run has the same steps.
 

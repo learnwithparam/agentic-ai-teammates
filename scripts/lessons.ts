@@ -1,7 +1,8 @@
 // Every lesson page in docs/learner has the same shape, and what it promises is real.
-// The headings come in one order.
-// "How it works" has a sequence diagram that shows a failure, not only the happy path.
-// "Break it" names a code file and a test (file and title) that exist.
+// The five parts come in one order: Hook & Goal, Picture & Mental Model, Hands-On Steps, Code Pointer, Self-Check.
+// Each step has an Expect line and a Fix if stuck line.
+// Any sequence diagram shows a failure, not only the happy path.
+// Each "Break it" step names a code file and a test (file and title) that exist.
 // So the guard it asks you to remove and the test that catches it cannot drift from the code.
 // Every image is there, every diagram renders, and the README links each lesson once by its title.
 // Rendering uses mmdc: npm i -g @mermaid-js/mermaid-cli@11.6.0
@@ -12,7 +13,7 @@ import { dirname, join } from "node:path";
 
 export const LESSONS = "docs/learner";
 
-export const SHAPE = ["## Why", "## Goal", "## Starting point", "## How it works", "## Run it", "## Break it", "## What you have now"];
+export const SHAPE = ["## 1. Hook & Goal", "## 2. Picture & Mental Model", "## 3. Hands-On Steps", "## 4. Code Pointer", "## 5. Self-Check"];
 
 // Headings outside code blocks: a "## Heading" inside a fenced sample is not one.
 export function headingsOf(markdown: string): string[] {
@@ -34,6 +35,18 @@ export function sectionOf(markdown: string, heading: string): string {
   return lines.slice(start + 1, end < 0 ? undefined : end).join("\n");
 }
 
+// The text under each "### " step whose title contains "Break", up to the next "### " or "## ".
+export function breakSectionOf(markdown: string): string {
+  const lines = markdown.split("\n");
+  const parts: string[] = [];
+  let inBreak = false;
+  for (const line of lines) {
+    if (/^#{2,3} /.test(line)) inBreak = /^### .*\bBreak\b/.test(line);
+    else if (inBreak) parts.push(line);
+  }
+  return parts.join("\n");
+}
+
 export function mermaidBlocks(markdown: string): string[] {
   return [...markdown.matchAll(/^```mermaid\n([\s\S]*?)^```$/gm)].map((match) => match[1]);
 }
@@ -47,7 +60,7 @@ export function hasFailurePath(block: string): boolean {
 // "Break it" names the file to change in backticks, and the test as `path.test.ts` then "its title".
 export function breakItProblems(file: string, section: string, read: (path: string) => string | null): string[] {
   const problems: string[] = [];
-  const paths = [...section.matchAll(/`([\w./-]+\.tsx?)`/g)].map((match) => match[1]);
+  const paths = [...section.matchAll(/`(?:[^`]*\s)?([\w./-]+\.tsx?)`/g)].map((match) => match[1]);
   const code = paths.filter((path) => !path.endsWith(".test.ts"));
   const tests = paths.filter((path) => path.endsWith(".test.ts"));
   if (!code.length) problems.push(`${file}: "Break it" must name the file you change, in backticks`);
@@ -66,14 +79,16 @@ export function breakItProblems(file: string, section: string, read: (path: stri
   return problems;
 }
 
-// Every bash block is followed by an "Expect:" line, so the reader knows what success looks like.
+// Every bash block is followed, in the same step, by an "Expect:" line, so the reader knows what success looks like.
 export function expectProblems(file: string, page: string): string[] {
   const lines = page.split("\n");
   return lines.flatMap((line, index) => {
     if (line.trim() !== "```bash") return [];
     const close = lines.findIndex((next, at) => at > index && next.trim() === "```");
-    const after = lines.slice(close + 1).find((next) => next.trim() !== "");
-    return after?.startsWith("Expect:") ? [] : [`${file}: the bash block on line ${index + 1} needs an "Expect:" line after it`];
+    const stepEnd = lines.findIndex((next, at) => at > close && /^#{2,3} /.test(next));
+    const after = lines.slice(close + 1, stepEnd < 0 ? undefined : stepEnd);
+    const found = after.some((next) => /^(Expect:|- \*\*Expect:\*\*)/.test(next.trim()));
+    return found ? [] : [`${file}: the bash block on line ${index + 1} needs an "Expect:" line after it`];
   });
 }
 
@@ -84,13 +99,10 @@ export function shapeProblems(file: string, page: string, read: (path: string) =
   if (!(headings[0] ?? "").startsWith("# ")) problems.push(`${file}: the first heading must be "# <what you can do after it>"`);
   const shaped = headings.filter((line) => SHAPE.includes(line));
   if (shaped.join("|") !== SHAPE.join("|")) problems.push(`${file}: the "## " headings must be, in order: ${SHAPE.map((h) => h.slice(3)).join(", ")}`);
-  if (!mermaidBlocks(sectionOf(page, "## How it works")).some((block) => block.trim().startsWith("sequenceDiagram"))) {
-    problems.push(`${file}: "How it works" needs a sequence diagram of one real event`);
-  }
   for (const block of mermaidBlocks(page)) {
     if (block.trim().startsWith("sequenceDiagram") && !hasFailurePath(block)) problems.push(`${file}: a sequence diagram shows only the happy path; draw a refusal or failure too`);
   }
-  problems.push(...breakItProblems(file, sectionOf(page, "## Break it"), read));
+  problems.push(...breakItProblems(file, breakSectionOf(page), read));
   for (const [, src] of page.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
     if (!/^https?:/.test(src) && read(join(dirname(file), src)) === null) problems.push(`${file}: image ${src} does not exist`);
   }
