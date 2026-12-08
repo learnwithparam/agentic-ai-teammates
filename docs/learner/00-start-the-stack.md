@@ -51,7 +51,18 @@ npm run langfuse:up
 
 ### Step 3: Start the apps and processes
 
-Start the three apps your teammates work in, and the five Mission Control processes. Use one terminal for each:
+There are eight parts to start. Three are apps that stand in for real tools, and five are the Mission Control processes that run the teammates.
+
+- **LMail** (port 8801) is the mail. It takes real mail on port 2525.
+- **LDrive** (port 8802) holds shared folders. Drop an invoice into Invoices and a teammate hears about it.
+- **QuirkBooks** (port 8803) keeps the books: vendors, purchase orders and bills.
+- **The gateway** (port 8788) holds every key. Every model call goes through it, and it keeps the spend.
+- **The worker** runs the teammate on each new inbox event. It holds no app key.
+- **The scheduler** turns timers into inbox events, so a waiting bill is not forgotten.
+- **The dispatcher** sends what the outbox holds, so a crashed run never sends twice.
+- **The web process** (port 8790) is where people and apps arrive. It serves the board.
+
+Start each one in its own terminal:
 
 ```bash
 npm run lmail
