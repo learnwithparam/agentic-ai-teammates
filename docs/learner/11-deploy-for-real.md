@@ -1,65 +1,78 @@
-# Deploy the Teammates to a Server
+# Run the Teammates on a Server
 
 ## 1. Hook & Goal
 
 **The problem:** You close the laptop lid, and the teammates stop. A bill arrives at night, and nothing reads it.
 
-**Your goal:** Run every process from one image, as on a server. Then put a real domain with TLS in front of it. Last, point the invoice teammate at a real Gmail inbox and Google Drive, if you choose.
+**Your goal:** Run every program from one package, the same way a server would. Then put a real domain name with a secure connection in front of it. Last, if you choose, connect the invoice teammate to a real Gmail inbox and Google Drive.
 
 ## 2. Picture & Mental Model
 
 ![Keep the teammate running on a server.](../images/canvas/keep-the-teammate-running-on-a-server.svg)
 
-> **Shows:** One image runs every process on a server. One door, Caddy, takes the web traffic in.
+> **Shows:** One package runs every program on a server. One door, called Caddy, takes in the web traffic.
 
-Three ideas make this work:
+Three words explain most of this page:
 
-| Idea | What It Is | Why You Check It |
+| Word | What It Is | Why You Check It |
 | --- | --- | --- |
-| **Image** | A packed copy of the app that Docker can start | Every process starts from the same copy. |
-| **Container** | One running copy of the image | One container per process, eight in all. |
-| **Caddy** | The web server, and the only open door in | It holds the https certificates and sends each name to its process. |
+| **Image** | A packed copy of the app that Docker can start. | Every program starts from the same copy. |
+| **Container** | One running copy of an image. | There is one container for each program, eight in all. |
+| **Caddy** | The web server, and the only open door in. | It holds the secure certificates. It sends each name to the right program. |
 
-The `Dockerfile` builds one image. It holds the three apps and Mission Control's five processes. `deploy/docker-compose.yml` starts eight containers from that image, one per process. Each process restarts on its own when it stops.
+The `Dockerfile` builds one image. The image holds the three apps and Mission Control's five programs. The file `deploy/docker-compose.yml` starts eight containers from that image, one for each program. If a program stops, Docker restarts it.
 
 Each container uses the host's network. The host is the server. So each container reaches Postgres and Keycloak on the same ports as on your laptop. It reaches OpenFGA and MinIO the same way. Every port listens on the server only.
 
-Caddy holds the TLS certificates. TLS is the encryption behind https. Caddy sends each name to its port, as `deploy/Caddyfile` says.
+Caddy holds the TLS certificates. TLS is the encryption behind https. Caddy sends each name to its port, as the file `deploy/Caddyfile` says.
 
-**DNS** is the service that maps a name to a server address. Your domain, such as `example.com`, needs DNS records that point its names at the server. The names are the domain itself, plus four more: `auth.` for sign-in, `mail.` for LMail, `drive.` for LDrive and `books.` for QuirkBooks.
+**DNS** is the service that turns a name into a server address. Your domain, such as `example.com`, needs DNS records that point its names at the server. The names are the domain itself, plus four more:
 
-`scripts/addresses.ts` decides the addresses a browser opens. With no `PUBLIC_DOMAIN`, each one is a localhost port. With `PUBLIC_DOMAIN` set, each one is an https name. Setup writes them, and Keycloak signs people in on the new name.
+- `auth.` for sign-in
+- `mail.` for LMail
+- `drive.` for LDrive
+- `books.` for QuirkBooks
 
-The apps' notices never leave the server. They go to Mission Control's local port, named by `HOOKS_URL`. The **hooks address** is where the apps send their notices.
+The file `scripts/addresses.ts` decides the addresses a browser opens. With no `PUBLIC_DOMAIN` set, each address is a localhost port. With `PUBLIC_DOMAIN` set, each address is a secure name. Setup writes them, and Keycloak signs people in on the new name.
+
+The apps send their notices to Mission Control's local port. The address is set by `HOOKS_URL`. The **hooks address** is where the apps send their notices.
 
 When that address changes, the gateway moves every **watch** the next time it starts. A watch is a request that asks an app to send its notices to an address. The old address gets no more notices.
 
-Every address changes when you deploy. Sign-in, the board and the apps' notices all move. If you forget one, the apps may still send notices to your laptop, and nothing reports that the server never heard.
+Every address changes when you deploy. Sign-in, the board, and the apps' notices all move. If you forget one, the apps may still send notices to your laptop. Nothing reports that the server never heard.
 
 ## 3. Hands-On Steps
 
-### Step 1: Run every process from the image on your laptop
+### Step 1: Run every program from the image on your laptop
 
-Stop the processes you started by hand. Then start every container from the image:
+Stop the programs you started by hand. Then start every container from the image:
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d --build --wait
 docker compose -f deploy/docker-compose.yml ps
 ```
 
-- **Expect:** `ps` lists every process as Up. The five with a web port show healthy.
-- **Fix if stuck:** Read the logs for the process that is not up with `docker compose -f deploy/docker-compose.yml logs`.
+- **Expect:** `ps` lists every program as Up. The five with a web port show healthy.
+- **Fix if stuck:** Read the logs for the program that is not up:
 
-Send an invoice as in [Meet the apps](01-meet-the-world.md). The worker takes it.
+```bash
+docker compose -f deploy/docker-compose.yml logs
+```
+
+Next, send an invoice as you did in [Meet the apps](01-meet-the-world.md). The worker takes it.
 
 - **Expect:** The invoice reaches the worker, as it did before.
 - **Fix if stuck:** Check that the worker container shows as Up.
 
 ### Step 2: Start the teammates on your server
 
-On the server, clone the repo. Add your OpenRouter key, then run `npm run setup`.
+On the server, copy the repo and add your OpenRouter key. Then run setup:
 
-Then add `PUBLIC_DOMAIN=teammates.example.com` to `.env`, using your own domain. Run setup again. It writes the https addresses and moves each sign-in to them. Start the processes and the proxy:
+```bash
+npm run setup
+```
+
+Next, add `PUBLIC_DOMAIN=teammates.example.com` to `.env`. Use your own domain. Run setup again. It writes the secure addresses, and it moves each sign-in to them. Then start the programs and the proxy:
 
 ```bash
 npm run setup
@@ -71,14 +84,14 @@ docker compose -f deploy/docker-compose.yml --profile public up -d --build --wai
 
 ### Step 3: Open your domain
 
-Open your domain and sign in. Keycloak is now at `auth.` in front of your domain. Only its sign-in pages are public.
+Open your domain, and sign in. Keycloak now lives at `auth.` in front of your domain. Only its sign-in pages are public.
 
 - **Expect:** You reach the sign-in page on the `auth.` name.
-- **Fix if stuck:** Check that the name resolves to the server, and that Caddy is running.
+- **Fix if stuck:** Check that the name points to the server, and that Caddy is running.
 
 ### Step 4: Open the admin console through a tunnel (optional)
 
-For the admin console, open a tunnel from your laptop. A tunnel is a secure path from your laptop to the server. Then visit port 8190 on localhost.
+A tunnel is a secure path from your laptop to the server. Open one for the admin console. Then visit port 8190 on localhost:
 
 ```bash
 ssh -L 8190:localhost:8190 you@your-server
@@ -89,15 +102,17 @@ ssh -L 8190:localhost:8190 you@your-server
 
 ### Step 5: Read a real Google account (optional)
 
-The invoice teammate can read Gmail and Google Drive instead of LMail and LDrive. It asks them the same questions, so the teammate does not change. QuirkBooks stays the books. One Google account serves one company.
+The invoice teammate can read Gmail and Google Drive, instead of LMail and LDrive. It asks them the same questions, so the teammate does not change. QuirkBooks stays the books. One Google account serves one company.
 
 1. In the Google Cloud console, turn on three APIs: Gmail, Drive and Pub/Sub. Pub/Sub is Google's message service.
-2. Make an OAuth client of the Desktop app kind. OAuth is the way an app gets permission from a Google account. Put its id and secret in `.env` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-3. Run the consent script below and allow access. It writes `GOOGLE_REFRESH_TOKEN` into `.env` and never prints it. That token lets the app ask Google for access later.
-4. Make a Pub/Sub topic, and let `gmail-api-push@system.gserviceaccount.com` publish to it.
-5. Make a push subscription on that topic. It sends each message to your domain plus `/hooks/gmail/bramble`. Turn on authentication with a service account. A service account is a robot account that a program signs in with.
+2. Make an OAuth client of the Desktop app kind. OAuth is how an app gets permission from a Google account. Put its id and secret in `.env`, as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+3. Run the consent script below, and allow access. The script writes `GOOGLE_REFRESH_TOKEN` into `.env`. It never prints the token. The token lets the app ask Google for access later.
+4. Make a Pub/Sub topic. Let `gmail-api-push@system.gserviceaccount.com` publish to it.
+5. Make a push subscription on that topic. It sends each message to your domain, plus `/hooks/gmail/bramble`. Turn on authentication with a service account. A service account is a robot account that a program signs in with.
 6. Set `MAIL_SERVICE=gmail` and `FILE_SERVICE=gdrive`. Set `GMAIL_ADDRESS`, `GMAIL_PUBSUB_TOPIC` and `GMAIL_PUSH_SERVICE_ACCOUNT`.
-7. Set `HOOKS_URL` to your https domain, since Google must reach the hooks. Restart the processes.
+7. Set `HOOKS_URL` to your secure domain, because Google must reach the hooks. Restart the programs.
+
+Run the consent script:
 
 ```bash
 npm run google:consent
@@ -106,17 +121,17 @@ npm run google:consent
 - **Expect:** The script asks you to allow access, then ends. `.env` now has `GOOGLE_REFRESH_TOKEN`.
 - **Fix if stuck:** Check that the OAuth client is the Desktop app kind.
 
-Gmail's notice carries a token that Google signs. The web process checks three things. The token must be Google's. It must be made for this hook's address. It must come from the service account you named.
+Gmail's notice carries a token that Google signs. The web program checks three things. The token must be Google's. It must be made for this hook's address. It must come from the service account you named.
 
-Drive's notice carries the secret token of its channel. A channel is a watch on Drive. LDrive's does the same.
+Drive's notice carries the secret token of its channel. A channel is a watch on Drive. LDrive's notices work the same way.
 
-Gmail takes no idempotency key, so the gateway keeps its own record of each send. A reply whose answer never came may have gone out. The gateway refuses to send it again, and the outbox shows why. Look in Sent before you send it again by hand.
+Gmail takes no idempotency key. So the gateway keeps its own record of each send. If a reply's answer never came back, the email may have gone out. The gateway then refuses to send it again, and the outbox shows why. Check the Sent folder before you send it again by hand.
 
-Keep two things safe. The `.env` file holds every secret. The Postgres and MinIO volumes hold every invoice, run and memory note. A volume is the saved data that Docker keeps for a container.
+Keep two things safe. The `.env` file holds every secret. The Postgres and MinIO volumes hold every invoice, run and memory note. A volume is saved data that Docker keeps for a container.
 
 ### Step 6: Break the watch move on purpose
 
-The gateway must move a watch when the hooks address changes. Otherwise an invoice can vanish after a move.
+The gateway must move a watch when the hooks address changes. Otherwise an invoice can vanish after the move. You will remove that check, then watch the test catch it.
 
 1. Open `src/server/subscriptions.ts` and find `held.address !== address` in `due`.
 2. Delete that check, with the `||` after it.
