@@ -18,8 +18,6 @@
 
 > **Shows:** The parts that start first, and how the teammates use them.
 
-Step through [Start the parts of the system](https://canvas.learnwithparam.com/case.html#teammates/7) one part at a time.
-
 | Part | What It Does | Why You Check It |
 | --- | --- | --- |
 | Postgres | Stores the data | `/readyz` asks it. A `503` means it is down. |
