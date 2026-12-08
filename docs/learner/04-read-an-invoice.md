@@ -1,43 +1,51 @@
-# Read an invoice with a graph you can trace
+# Read an Invoice with Steps You Can Follow
 
 ## 1. Hook & Goal
 
-**The problem:** When an invoice goes wrong, the answer alone does not say which step failed. The card shows a result, and no log lines up with the model calls behind it. You need one trace for each run to see every step.
+**The problem:** Say the whole job is one long prompt. A prompt is the text you send to an AI model. The answer is wrong. You cannot tell which part failed. A file can also say "pay now", and the model may obey it.
 
-**Your goal:** You follow one invoice through the graph. Then you find the same run in Langfuse as one trace.
-
-**Before you start:** The stack and Langfuse are running. You can sign in to Langfuse at http://localhost:3100 as `admin@bramble.example`. Its password is `LANGFUSE_INIT_USER_PASSWORD` in `langfuse/.env`.
+**Your goal:** Follow one invoice through its steps. Then find the same run in Langfuse, as one trace.
 
 ## 2. Picture & Mental Model
 
-<!-- canvas -->
 ![Split the job into fixed steps.](../images/canvas/split-the-job-into-fixed-steps.svg)
 
-> **Shows:** one invoice job split into four steps. A teammate reads it and looks it up. Another checks it and enters it.
+> **Shows:** The invoice job is split into fixed steps. Each step is a node, and the nodes run in order.
 
-Step through [Split the job into fixed steps](https://canvas.learnwithparam.com/case.html#teammates/11) one part at a time.
-<!-- /canvas -->
+The fix is a **graph**. A graph is a set of steps that run in a fixed order. Each step is called a **node**.
 
-The invoice teammate is a LangGraph graph in `src/server/teammates/invoice/graph.ts`.
-Each invoice is its own thread, which is one invoice's running record. Postgres saves the thread after every node. So a run can stop and pick up again days later.
+Plain code does the simple steps. For example, it fetches the file. A model does only the steps that need reading. So each model call stays small, and you can see each step.
 
-Each row in this table is one node, in the order it runs:
+| Node | What It Shows | Why You Check It |
+| --- | --- | --- |
+| `screen` | A model call that looks for hidden instructions in the invoice. | Shows if a file tried to give orders. |
+| `extract` | A model call that fills in the invoice fields from the PDF text. | Shows if the fields were read correctly. |
+| `post` | Posts the bill, or asks a person to approve it. | Shows what happened to the money. |
 
-| Node | What it does |
-| --- | --- |
-| `fetch` | Gets the mail or file through the gateway. |
-| `screen` | A model call that looks for instructions hidden in the invoice. |
-| `extract` | Reads the PDF text and fills an `Invoice` with a model call. |
-| `lookup` | Gets the vendor, purchase order and past bills from QuirkBooks. |
-| `checks` | The plain checks from [Check every invoice before it posts](05-check-before-you-post.md). |
-| `recall`, `investigate`, `write_brief` | Only when a check fails: read memory, look around, write a brief for a person. |
-| `post` | Posts the bill, or asks for an approval. |
-| `notify` | Replies to the vendor through the outbox. |
+The invoice teammate is a LangGraph graph. LangGraph is the tool that runs the steps. The code is in `src/server/teammates/invoice/graph.ts`.
 
-The worker and the gateway are separate processes.
-The worker starts a trace for the run. It sends the trace along with each call, in a `traceparent` header. A header is a label on a web request.
+Each invoice has its own **thread**. A thread is one invoice's running record. Postgres saves the thread after every node. So a run can stop and start again days later.
 
-The gateway reads that header. So its model calls land inside the run's trace. They do not start new, separate traces.
+The nodes run in this order.
+
+1. `fetch` gets the mail or file through the gateway.
+2. `screen` looks for hidden instructions.
+3. `extract` reads the PDF and fills in the invoice fields.
+4. `lookup` gets the vendor, the purchase order and the past bills from QuirkBooks.
+5. `checks` runs the plain checks from [Check every invoice before it posts](05-check-before-you-post.md).
+6. `recall`, `investigate` and `write_brief` run only when a check fails. They read memory and look around. They write a short brief for a person.
+7. `post` posts the bill, or asks for an approval.
+8. `notify` replies to the vendor through the outbox.
+
+A **trace** is the record of one run. Langfuse keeps it. A trace shows which node broke, and what each model call cost.
+
+A new kind of document needs new steps. A file that gives orders is set aside for a person. Nothing in that file is posted.
+
+The worker and the gateway are two separate programs. The worker starts a trace for the run. It sends a trace label with each call. The label is in a `traceparent` header. A header is extra information that is sent with a web request.
+
+The gateway reads that label. So its model calls land inside the run's trace. Without the label, each call starts a new trace. That trace is separate.
+
+This diagram shows one invoice run. A failed check on the quick model steps up to the deeper look.
 
 ```mermaid
 sequenceDiagram
@@ -60,79 +68,59 @@ sequenceDiagram
   Note over Worker,Langfuse: without the header, each gateway call is a lone trace with no run
 ```
 
-| Piece | What it does | Why you check it |
-|---|---|---|
-| Graph | Fixed steps in code, with small model calls | You can trace each step |
-| Thread | One for each invoice, saved after every node | A run carries on after a pause |
-| Trace | One for each run, across two processes | You see each call under one root |
-| Middleware | Joins the gateway's calls to the run | Without it the trace splits in two |
-
-**The piece we add.** A graph: fixed steps that run in order. Each step is a node. Plain code fetches the file and looks up the vendor. A model screens the file for hidden orders and reads out its fields.
-
-**Why this piece.** Each model call stays small. The state is saved after every node, and a trace records each node with its cost. A trace is the record of one run. For example, it shows which node broke and what it cost.
-
-**What it costs.** A new kind of document needs new steps. A file that gives orders is set aside for a person, and nothing in it is posted.
-
 ## 3. Hands-On Steps
 
-### Step 1: Send an invoice and open its card
+### Step 1: Send an invoice through the graph
 
 ```bash
 npm run invoices:send -- 03-harbor-rent
 ```
 
-Expect: the card moves through Inbox, Working and Done on the board.
+Expect: The card moves through Inbox, Working and Done on the board.
+- **Fix if stuck:** Check that the worker and the gateway are running in their terminals.
+
+### Step 2: Open the card
 
 Open the card to see each node in the drawer.
 
-![The run drawer](../images/mc-run.png)
+![The run drawer for one invoice. The nodes run in order.](../images/mc-run.png)
 
-> **Shows:** the run drawer.
+> **Shows:** The run drawer for one invoice. The nodes run in order.
 
-**Fix if stuck:** If the card does not move, check that the worker and the gateway are running.
+- **Expect:** The drawer lists the nodes the run went through, in order.
+- **Fix if stuck:** Click the card again if the drawer does not open.
 
-### Step 2: Find the trace in Langfuse
+### Step 3: Find the run in Langfuse
 
-Then open Langfuse at http://localhost:3100 and pick the newest trace.
-It holds the run. It holds each model call, with its tokens and cost. It also holds each tool call. All of them sit under one root, which is the top item of the trace.
+Sign in to Langfuse at http://localhost:3100 as `admin@bramble.example`. The password is `LANGFUSE_INIT_USER_PASSWORD` in `langfuse/.env`.
 
-Expect: the newest trace holds the run. It lists each model call with its cost and each tool call under one root.
+Then open Langfuse at http://localhost:3100. Pick the newest trace.
 
-**Fix if stuck:** If Langfuse asks you to sign in, use the login from `langfuse/.env`.
+- **Expect:** The trace holds the run. It shows each model call with its tokens and cost. It also shows each tool call. All of them sit under one root, the top item of the trace.
+- **Fix if stuck:** Check that Langfuse is running. Start it with `npm run langfuse:up`.
 
-### Step 3: Break it and watch the test fail
+### Step 4: Break it: it: trace link
 
-One line of middleware joins the gateway's calls to the run. Middleware is code that runs on each web request before the handler does its work.
+Middleware is code that runs on each web request before the main code runs. This middleware joins the gateway's calls to the run. You will remove it, then watch the test catch it.
 
-1. Open `src/server/gateway-app.ts` and find the line with `propagation.extract(ROOT_CONTEXT, request.headers)`.
+1. Open `src/server/gateway-app.ts` and find `propagation.extract(ROOT_CONTEXT, request.headers)`.
 2. Delete that `app.use(...)` line.
-3. Run `npx tsx --test src/server/gateway-app.test.ts`. This test in `src/server/gateway-app.test.ts` fails:
+3. Run `npx tsx --test src/server/gateway-app.test.ts`.
 
-   ```text
-   "a model call made by the gateway joins the trace of the run that asked for it"
-   ```
+- **Expect:** The test fails with the title below.
 
-4. Put it back. It passes.
+"a model call made by the gateway joins the trace of the run that asked for it"
 
-**Expect:** the test named above fails. It passes again when you put the line back.
-
-**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+- **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ## 4. Code Pointer
 
-- `src/server/gateway-app.ts` is the file you change in the last step.
-- `src/server/gateway-app.test.ts` holds the test that fails.
-
-**What you have now:**
-
-- A graph with fixed steps in code and small model calls.
-- A thread per invoice, saved after every node.
-- One trace per run, across two processes.
+- `src/server/teammates/invoice/graph.ts`: the invoice graph, with its nodes in order.
+- `src/server/gateway-app.ts`: reads the trace label, so each model call joins its run.
 
 ## 5. Self-Check
 
-**Question:** What does one trace for each run hold?
+- **Question:** Why does the trace show which node broke, and not just that the answer was wrong?
+- **Answer:** The run is split into fixed nodes. Each node is recorded in the trace with its own cost and result. So you can see the exact node that failed.
 
-**Answer:** Every model call with its tokens and cost. Every tool call too. All sit under one root. One line of middleware joins the two processes.
-
-**Next:** [Check every invoice before it posts](05-check-before-you-post.md).
+**Next:** [5. Check Before You Post](05-check-before-you-post.md)

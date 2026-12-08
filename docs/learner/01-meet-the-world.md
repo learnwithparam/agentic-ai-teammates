@@ -1,37 +1,38 @@
-# Meet the apps your teammates work in
+# Meet the Apps
 
 ## 1. Hook & Goal
 
-**The problem:** A teammate tested on a fake inbox looks fine. Against a real app, an answer can be lost and the same bill sent twice. You would know only when the books show two bills for one invoice.
+**The problem:** A teammate that works on a fake inbox looks fine. Real apps are different. They can fail partway through. When that happens, a retry can send the same bill twice. Then the books show two bills for one invoice.
 
-**Your goal:** You send a real invoice by mail and see it land in LMail. You also see QuirkBooks keep one bill when a request comes twice.
-
-**Before you start:** The stack from [Start the stack](00-start-the-stack.md) is running. You are signed in as the admin.
+**Your goal:** Send a real invoice by mail. See it arrive in LMail. Then see QuirkBooks keep one bill when the same request arrives twice.
 
 ## 2. Picture & Mental Model
 
-<!-- canvas -->
 ![Connect the agent to real apps.](../images/canvas/connect-the-agent-to-real-apps.svg)
 
-> **Shows:** the work apps the agent connects to. They are real company programs that the agent reads and writes.
+> **Shows:** The teammate calls three apps through their web addresses. Mission Control hears about new mail and new files.
 
-Step through [Connect the agent to real apps](https://canvas.learnwithparam.com/case.html#teammates/8) one part at a time.
-<!-- /canvas -->
+The teammates do not use fake copies of tools. They use three apps that work like real ones.
 
-- **LMail** (port 8801) takes real mail by SMTP on port 2525. When mail arrives in a watched mailbox, it sends a signed notice to Mission Control. The notice looks like Gmail's. It holds only the mailbox and a history number, which counts how far the mailbox has been read. The signature lets the receiver check who sent it.
-- **LDrive** (port 8802) keeps folders in MinIO. A new file in a watched folder sends a notice shaped like Google Drive's.
-- **QuirkBooks** (port 8803) keeps vendors, purchase orders and bills. A purchase order is an order a company sends to a vendor before the vendor bills it. QuirkBooks also keeps a double-entry journal, where each entry has two sides so the books always balance. Every write lands in its audit log. An audit log is the record of who changed what.
+| App | What It Keeps | Why You Check It |
+| --- | --- | --- |
+| **LMail** (port 8801) | Mail. It takes real mail on port 2525. When mail arrives, it sends a signed notice. | A new bill in the mailbox starts the invoice teammate. |
+| **LDrive** (port 8802) | Shared folders. | A file in a watched folder also starts a teammate. |
+| **QuirkBooks** (port 8803) | Vendors, purchase orders and bills. | This is where a bill is posted. Each change goes in the audit log. |
 
-Mission Control is the board where people see the teammates' work. It reaches the three apps only through their APIs. It uses the keys that `npm run setup` wrote.
+A **port** is a numbered door on your computer. Each app listens on its own port.
 
-A network can drop an answer after the work is done. So a careful client sends the request again.
-A retry is safe only when the server knows it already did the work.
+An **API** is the set of web addresses that a program calls to read or change data. Each app has its own database, its own sign-in and its own API.
 
-QuirkBooks takes an `Idempotency-Key` on every bill. That key is a label the client sends with each request.
-QuirkBooks locks on that label. It looks for an earlier answer and returns it instead of posting twice.
-The same key with a different bill is refused.
+A **purchase order** is an order that a company sends to a vendor. The vendor bills the company later.
 
-The diagram shows a normal retry, and then a refusal.
+**Mission Control** is the board where people see the teammates' work. It reaches the three apps only through their APIs. It uses the keys that `npm run setup` wrote for it.
+
+A network can drop an answer after the work is done. So a careful program sends the request again. A retry is safe only when the server knows it already did the work.
+
+QuirkBooks makes retries safe with an **Idempotency-Key**. This is a label that the program sends with each bill. QuirkBooks looks for an earlier answer with that label. It returns that answer, so the bill is not posted twice. If the same label comes with a different bill, QuirkBooks refuses it.
+
+This diagram shows a normal retry, then a refusal. Each request goes to QuirkBooks.
 
 ```mermaid
 sequenceDiagram
@@ -48,90 +49,73 @@ sequenceDiagram
   Books-->>Gateway: 422, refused: this key was used for a different bill
 ```
 
-| App | What it holds | Why you check it |
-|---|---|---|
-| LMail | Mail and PDFs | Vendors' bills arrive here |
-| LDrive | Files | The cases sit here as files |
-| QuirkBooks | The books | It must keep one bill for one invoice |
-| Label | A key sent with each post | A repeat finds the first answer |
-
-**The piece we add.** Three real apps. LMail holds the mail, LDrive holds the files and QuirkBooks holds the books. Each has its own database, sign-in and API. An API is the set of web addresses a program calls to read or change data.
-
-**Why this piece.** The teammate meets the same sign-in, limits and failures that real apps have. It labels each bill it sends, so a repeat with the same label finds the first answer. For example, a resent bill is not entered twice.
-
-**What it costs.** You now run more programs, and each needs its own settings and keys. Setup writes those for you.
-
 ## 3. Hands-On Steps
 
-### Step 1: Send one clean invoice
+### Step 1: Send one clean invoice by mail
 
-Send one clean invoice by mail:
+Run this command:
 
 ```bash
 npm run invoices:send -- 01-northwind-paper
 ```
 
-Expect: the command ends without an error.
+Expect: The command ends without an error.
+- **Fix if stuck:** Check that the stack from the first lesson is still running.
 
-**Fix if stuck:** If the command fails, check that LMail answers at http://localhost:8801.
+### Step 2: Find the invoice in LMail
 
-### Step 2: Open the three apps
+Open LMail at http://localhost:8801. Open the accounts payable mailbox, `ap@bramble.example`. Vendors send their bills to this mailbox.
 
-Open LMail at http://localhost:8801 and pick the company's accounts payable mailbox (`ap@bramble.example`). This is the mailbox where vendors' bills arrive. The invoice is there with its PDF.
+![An invoice in the accounts payable mailbox, with its PDF attached.](../images/lmail.png)
 
-![LMail with an invoice and its PDF](../images/lmail.png)
+> **Shows:** An invoice in the accounts payable mailbox, with its PDF attached.
 
-> **Shows:** LMail with an invoice and its PDF.
+- **Expect:** The invoice is there, with its PDF attached.
+- **Fix if stuck:** If the mailbox is empty, run the command in Step 1 again.
 
-Open LDrive at http://localhost:8802. Its Invoices folder holds the cases sent as files.
+### Step 3: Check the folder in LDrive
 
-![LDrive's Invoices folder](../images/ldrive.png)
+Open LDrive at http://localhost:8802. Open the Invoices folder.
 
-> **Shows:** LDrive's Invoices folder.
+![The Invoices folder in LDrive, holding the invoice files.](../images/ldrive.png)
 
-Open QuirkBooks at http://localhost:8803. The Bills tab shows every bill and who posted it.
+> **Shows:** The Invoices folder in LDrive, holding the invoice files.
 
-![QuirkBooks bills](../images/quirkbooks.png)
+- **Expect:** The folder holds the invoice cases that were sent as files.
+- **Fix if stuck:** Check that LDrive is running in its terminal.
 
-> **Shows:** QuirkBooks bills.
+### Step 4: Check the bill in QuirkBooks
 
-Expect: LMail shows the invoice with its PDF, LDrive lists the case files, and QuirkBooks lists its bills.
+Open QuirkBooks at http://localhost:8803. Open the Bills tab.
 
-**Fix if stuck:** If a page does not open, start that app again. Use `npm run lmail`, `npm run ldrive` or `npm run quirkbooks`.
+![The Bills tab in QuirkBooks. It lists each bill and who posted it.](../images/quirkbooks.png)
 
-### Step 3: Break it and watch the test fail
+> **Shows:** The Bills tab in QuirkBooks. It lists each bill and who posted it.
 
-Two workers can retry the same post at the same moment. A worker is a process that runs the teammates' jobs.
-Without the lock, both see no earlier answer. Then both insert a bill.
+- **Expect:** Each bill is listed. The list shows who posted it.
+- **Fix if stuck:** Check that QuirkBooks is running in its terminal.
+
+### Step 5: Break it: it: lock
+
+Two workers can try to post the same bill at the same moment. A worker is a program that does a teammate's jobs. The lock stops both from posting. Without the lock, both workers see no earlier answer. Then both add a bill.
+
+For example, two copies of one bill would reach the books at once.
 
 1. Open `apps/quirkbooks/store.ts` and find `postBill`.
 2. Delete the line with `pg_advisory_xact_lock`. That line takes the lock.
-3. Run `npx tsx --test apps/quirkbooks/store.test.ts`. This test in `apps/quirkbooks/store.test.ts` fails:
+3. Run `npx tsx --test apps/quirkbooks/store.test.ts`.
 
-   ```text
-   "two posts with the same key at once still make one bill"
-   ```
-
-4. Put the line back. It passes again.
-
-**Expect:** the test named above fails. It passes again when you put the line back.
-
-**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+- **Expect:** The test fails: "two posts with the same key at once still make one bill".
+- **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ## 4. Code Pointer
 
-- `apps/quirkbooks/store.ts` is the file you change in the last step.
-- `apps/quirkbooks/store.test.ts` holds the test that fails.
-
-**What you have now:**
-
-- Real mail in and real files in. Real books, each behind its own API.
-- A bill post that is safe to retry, even two at once.
+- `apps/quirkbooks/store.ts`: looks for an earlier answer with the same label. It holds the lock while it posts a bill.
+- `apps/quirkbooks/store.test.ts`: tests that two posts with the same label make one bill.
 
 ## 5. Self-Check
 
-**Question:** Why does QuirkBooks keep one bill when a request comes twice?
+- **Question:** Why does QuirkBooks keep only one bill when the same request comes twice?
+- **Answer:** Both requests carry the same Idempotency-Key. QuirkBooks finds the first answer for that key, and returns it. So it does not post the bill again.
 
-**Answer:** Each post carries a label. A repeat with the same label finds the first answer. A lock also stops two workers from adding a bill at the same moment.
-
-**Next:** [Catch every event in a durable inbox](02-catch-every-event.md).
+**Next:** [2. Catch Every Event](02-catch-every-event.md)

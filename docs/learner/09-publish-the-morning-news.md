@@ -1,47 +1,48 @@
-# Publish the morning news
+# Publish the Morning News
 
 ## 1. Hook & Goal
 
-**The problem:** A news edition can hold a link the model invented. You would find it only when a reader clicks a dead link on the public page. Each card must come from a real source before it goes live.
+**The problem:** A model writes the news and publishes it. It invents a story, and it links to a page that no source gave. People share the news before anyone checks it.
 
-**Your goal:** You start an edition by hand and release it from the board. Then you read the cards on Mission Control's news page.
-
-**Before you start:** 
-
-The stack is running and you can sign in to Mission Control. The news sources are public, so there is no key to set.
-An `EXA_API_KEY` in `.env` adds Exa as another source. Exa is a search service.
+**Your goal:** Start a news edition by hand, and release it from the board. Then read the cards on the news page.
 
 ## 2. Picture & Mental Model
 
-<!-- canvas -->
 ![Add a second teammate without copying.](../images/canvas/add-a-second-teammate-without-copying.svg)
 
-> **Shows:** a news teammate added on the same runtime as the first.
+> **Shows:** The news teammate reuses the inbox, the worker and the gateway of the invoice teammate. Only its steps are new.
 
-Step through [Add a second teammate without copying](https://canvas.learnwithparam.com/case.html#teammates/16) one part at a time.
-<!-- /canvas -->
+The news teammate is a second teammate. It follows fixed steps.
 
-The news teammate is a graph in `src/server/teammates/news/graph.ts`:
+Code collects the stories. A model picks a few stories and writes one **card** for each.
 
-| Node | What it does |
-| --- | --- |
-| `collect` | Reads RSS feeds, Hacker News and GDELT, plus Exa with a key. Drops stories it published before. |
-| `dedupe` | Removes repeats: the same link, or the same headline from two sources. Plain code. |
-| `select` | A deeper-look model call picks up to five stories. |
-| `write` | Checks each article for orders aimed at an AI. Then it writes one card: a headline, three points and why it matters. |
-| `check` | Plain checks on every card. |
-| `publish` | Hands the edition to the outbox through the gateway. |
+A card is one story on the news page. Each card has a headline. It also has three points. It says why the story matters.
 
-The gateway checks the edition again before it takes it, in `editionProblems`.
-Every card must link to a story a source gave that day. No card may repeat an earlier edition or this one.
+| Node | What It Does | Why You Check It |
+| --- | --- | --- |
+| `collect` | Reads public feeds. An `EXA_API_KEY` in `.env` adds Exa, a search service. | Shows which sources the stories came from. |
+| `write` | Checks each article for orders aimed at an AI. Then it writes one card. | Shows what each card says. |
+| `check` | Runs plain checks on every card. | Shows a made-up link before it goes public. |
 
-The teammate starts quiet. Quiet means its messages wait as drafts until a person sends them.
-So its edition waits as a draft on the board until a person releases it.
+The full order runs in six steps. The first step is `collect`. The last step is `publish`.
 
-The dispatcher is the process that sends what the outbox holds.
-It then writes the day's cards to the stack's storage, in `src/server/news-shelf.ts`. Mission Control serves them at `/news/`, to people of that company who may see the news teammate.
+- `dedupe` is plain code. It removes repeats, such as the same link.
+- `select` is a model call that picks up to five stories.
+- `publish` hands the edition to the outbox through the gateway.
 
-With `NEWS_TARGET=github`, the dispatcher commits the cards to your fork of this repo instead. GitHub Pages is a free way to publish a site from a repo. It then puts the cards live. The README says how to set that up.
+The news sources are RSS feeds, Hacker News and GDELT. These sources are public, so they need no key.
+
+The teammate is a graph, in `src/server/teammates/news/graph.ts`. Before the gateway takes an edition, it checks the edition again. That check is `editionProblems`. Every card must link to a story that a source gave that day. No card may repeat an earlier edition, or this one.
+
+For example, a card with a made-up link is refused. The news teammate reuses the invoice teammate's inbox, worker and gateway. So you do not build the system twice.
+
+A good story from outside the sources can be left out. The new teammate also starts **quiet**. Quiet means its messages wait as drafts until a person releases them.
+
+The **dispatcher** is the program that sends what the outbox holds. It writes the day's cards to the stack's storage, in `src/server/news-shelf.ts`. Mission Control shows them at `/news/`. People in the company can see them if they may see the news teammate.
+
+If you set `NEWS_TARGET=github`, the dispatcher commits the cards to your fork of this repo. GitHub Pages is a free way to publish a website from a repo.
+
+This diagram shows an edition that is refused when one card links to a made-up story.
 
 ```mermaid
 sequenceDiagram
@@ -61,83 +62,62 @@ sequenceDiagram
   end
 ```
 
-| Piece | What it does | Why you check it |
-|---|---|---|
-| News graph | Two model calls and plain code | The model writes and code checks |
-| Guard | Refuses a card the sources did not give | An invented link cannot go live |
-| Edition | Waits for a person | Nothing goes live alone |
-| News page | Shows the cards on Mission Control | It is what readers see |
-
-**The piece we add.** A second teammate in fixed steps. Code collects stories and removes repeats, and a model picks a few and writes one card for each. A card is one story on the news page.
-
-**Why this piece.** Code checks that each card links to a story a source gave that day. The new teammate reuses the invoice one's inbox, worker and gateway. You do not build the system twice. For example, a card with a made-up link is refused.
-
-**What it costs.** A good story from outside the sources is left out. A new teammate starts quiet: its edition waits as a draft until a person releases it.
-
 ## 3. Hands-On Steps
 
 ### Step 1: Start the edition now
 
-The edition runs at seven on working mornings. To start it now, move its timer:
+The edition runs at seven on working mornings. To start it now, move its timer to the current time.
 
 ```bash
 docker exec teammates-platform-postgres-1 \
   psql -U teammates -d teammates -c "UPDATE timers SET fire_at = now() WHERE teammate = 'news' AND name = 'edition'"
 ```
 
-Expect: the scheduler fires the edition within a few seconds.
+Expect: The scheduler starts the edition within a few seconds.
+- **Fix if stuck:** Check that the scheduler is running in its terminal.
 
-Watch the news card move through Working to the outbox as a draft.
-Open it. Read the cards, then send them.
+### Step 2: Release the draft
 
-**Fix if stuck:** If nothing starts, check that `npm run scheduler` is running.
+Watch the news card move through Working to the outbox, as a draft. Open it. Read the cards. Then send them.
 
-### Step 2: Read the news page
+- **Expect:** The cards leave the draft state after you send them.
+- **Fix if stuck:** A card that stays a draft has not been sent. Check that you pressed send.
 
-Open http://localhost:8790/news/ and the cards are there.
-Swipe or use the arrow keys to move through the day.
+### Step 3: Read the news page
 
-![The news cards](../images/news.png)
+Open http://localhost:8790/news/. The cards are there. Swipe to move through the day. You can also use the arrow keys.
 
-> **Shows:** the news cards.
+![The news cards for one day.](../images/news.png)
 
-Expect: the cards from the edition are on the page, and the arrow keys move through them.
+> **Shows:** The news cards for one day.
 
-**Fix if stuck:** If the page is empty, check that you sent the edition from its card.
+- **Expect:** The day's cards show, one at a time.
+- **Fix if stuck:** Check that you are signed in. Check that your company may see the news teammate.
 
-### Step 3: Break it and watch the test fail
+### Step 4: Break it: it: gateway check
 
-The gateway's check is the last line between an invented link and the public page.
+The gateway's check is the last line of defense between an invented link and the public page. You will remove that check, then watch the test catch it.
 
 1. Open `src/server/tools/news.ts` and find `if (problems.length) return { deny` in the guard of `news.publish`.
 2. Delete that line.
-3. Run `npx tsx --test src/server/gateway-app.test.ts`. This test in `src/server/gateway-app.test.ts` fails:
+3. Run `npx tsx --test src/server/gateway-app.test.ts`.
 
-   ```text
-   "the news is refused when a card links to a story no source gave that day"
-   ```
+- **Expect:** The test fails with the title below.
 
-4. Put it back. It passes.
+```text
+"the news is refused when a card links to a story no source gave that day"
+```
 
-**Expect:** the test named above fails. It passes again when you put the line back.
-
-**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+- **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ## 4. Code Pointer
 
-- `src/server/tools/news.ts` is the file you change in the last step.
-- `src/server/gateway-app.test.ts` holds the test that fails.
-
-**What you have now:**
-
-- A daily news graph with two model calls and plain code around them.
-- A check that refuses any card the sources did not give.
-- An edition that waits for a person, then goes live on Mission Control's news page.
+- `src/server/teammates/news/graph.ts`: the news graph, with its steps in order.
+- `src/server/tools/news.ts`: the gateway guard. It refuses an edition with a card that links to a story no source gave.
 
 ## 5. Self-Check
 
-**Question:** What stops an invented link from reaching the news page?
+- **Question:** Why does an invented link never reach the public news page?
+- **Answer:** The gateway checks that every card links to a story a source gave that day. If one card fails the check, the whole edition is refused.
 
-**Answer:** The gateway checks every card against its sources before it publishes. It refuses a card the sources did not give. A person also releases the edition.
-
-**Next:** [Send safely, then score the teammate](10-send-safely-and-score.md).
+**Next:** [10. Send Emails Safely, Then Test the Teammate](10-send-safely-and-score.md)

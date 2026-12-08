@@ -1,36 +1,40 @@
-# Start the stack
+# Start the Stack
 
 ## 1. Hook & Goal
 
-**The problem:** A lesson run on a half started stack fails far from the real cause. A page loads blank, or a call times out. Nothing says that Langfuse was never started. Without a check, you cannot tell a broken lesson from a service that is not up.
+**The problem:** You cannot meet the teammates until the stack runs. The stack is the set of programs and services the teammates use. Each part must start first. If one part is missing, the teammates cannot work. They have nowhere to read, store or send.
 
-**Your goal:** Every service and process is up and healthy. You have seen a process refuse to start without a key.
-
-**Before you start:** 
-
-You have cloned this repo. You need Node 22.18 or newer, Docker and an OpenRouter key.
-OpenRouter is the service that runs the AI models. You get a key from it.
+**Your goal:** Start every part of the stack. Check that each part answers. Then learn what each part does.
 
 ## 2. Picture & Mental Model
 
-<!-- canvas -->
 ![Start the parts of the system.](../images/canvas/start-the-parts-of-the-system.svg)
 
-> **Shows:** the parts of the system. The runtime sends jobs to the agent loop. The loop asks, runs a tool and reads the result. Then it repeats.
+> **Shows:** The parts that start first, and how the teammates use them.
 
-Step through [Start the parts of the system](https://canvas.learnwithparam.com/case.html#teammates/7) one part at a time.
-<!-- /canvas -->
+A **teammate** is a program that does one job, such as reading invoices. A teammate needs helpers to work. These helpers are the stack.
 
-`npm run setup` writes fresh secrets into `.env`. It also starts Postgres and Keycloak. It also starts OpenFGA and MinIO.
-Postgres is the database. Keycloak handles sign-in.
+| Part | What It Does | Why You Check It |
+| --- | --- | --- |
+| **Postgres** | Stores the data in a database. | Its health check fails when it is down. |
+| **Keycloak** | Handles sign-in. | If it starts slowly, the apps wait and try again. |
+| **Settings check** (`src/server/env.ts`) | Reads every setting when a program starts. | A missing setting stops the program at once. |
 
-OpenFGA decides who may do what. MinIO stores files, as Amazon S3 does.
+**Settings** are values that a program needs, such as a key or a password. They live in a file called `.env`. A **key** is a secret code. It lets a program use a paid service.
 
-Setup also creates one company (`Bramble Studio`) and three people. They are an admin (`ada@bramble.example`), an approver (`ravi@bramble.example`) and a viewer (`mei@bramble.example`).
+OpenFGA decides who may do what. MinIO stores files, the same way Amazon S3 does.
 
-Each process reads its settings through `src/server/env.ts`, and only there.
-At startup, it calls `requireSettings` with every name it needs.
-If one is missing or empty, the process stops. It shows the whole list and where to get each value.
+Setup creates one company, a design studio called "Bramble Studio". Setup also creates three people:
+
+- an admin, `ada@bramble.example`
+- an approver, `ravi@bramble.example`
+- a viewer, `mei@bramble.example`
+
+Each program checks its settings as it starts. It calls `requireSettings` with every name it needs. If one setting is missing or empty, the program stops.
+
+For example, the gateway stops when its key is missing. It shows the missing name and where to get it.
+
+This diagram shows one setting check. A missing setting stops the program before it does any work.
 
 ```mermaid
 sequenceDiagram
@@ -48,47 +52,47 @@ sequenceDiagram
   end
 ```
 
-| Piece | What it does | Why you check it |
-|---|---|---|
-| Postgres and Keycloak | Store data and sign people in | Every app needs both |
-| LMail, LDrive and QuirkBooks | The three apps your teammates work in | Teammates need real apps |
-| Mission Control | Gateway, worker, scheduler, dispatcher and web | Each one must answer |
-| The settings file | One place that reads settings | It refuses to start with a gap |
-
-**The piece we add.** A teammate is a program that does this job. This lesson starts what it runs on. That is the apps, a database and sign-in. It is also a few processes. A process is one running program with its own settings.
-
-**Why this piece.** Each process checks its settings as it starts. For example, a gateway with no model key stops at once and names the missing setting. Without that check, you find out when the first bill arrives at night.
-
-**What it costs.** Many parts must run before the first bill can move. One setup command writes the secrets and starts the parts, so you do not type them.
-
 ## 3. Hands-On Steps
 
-### Step 1: Install and set up
+### Step 1: Set up the stack
+
+Run these two commands:
 
 ```bash
 npm install
 npm run setup
 ```
 
-Expect: both commands end without an error, and `.env` now exists.
+Expect: Both commands end without an error. A file named `.env` now exists.
+- **Fix if stuck:** Read the error message. You need Node 22.18 or newer. Docker must be running.
 
-**Fix if stuck:** If `npm install` fails, check `node --version`. It must be 22.18 or newer.
+### Step 2: Add your key and start Langfuse
 
-### Step 2: Start Langfuse
+Add your OpenRouter key to `.env` as `OPENROUTER_API_KEY`. OpenRouter is the service that runs the AI models. You get the key from it.
 
-Add your OpenRouter key to `.env` as `OPENROUTER_API_KEY`. Then start Langfuse, the tool that records every run:
+Langfuse is a tool that records every run. That lets you read what happened. Start it:
 
 ```bash
 npm run langfuse:up
 ```
 
-Expect: the command returns once the Langfuse containers are healthy.
+Expect: The command returns when the Langfuse containers are healthy.
+- **Fix if stuck:** Langfuse runs in Docker containers. Docker must be running.
 
-**Fix if stuck:** If the key is refused, remove any spaces or quotes around it in `.env`.
+### Step 3: Start the apps and programs
 
-### Step 3: Start the apps and Mission Control
+There are eight parts to start. Three are apps that copy real tools. Five are the Mission Control programs that run the teammates.
 
-Start the three apps your teammates work in and the five Mission Control processes. Use one terminal for each:
+- **LMail** (port 8801) is the mail app. It takes real mail on port 2525.
+- **LDrive** (port 8802) holds shared folders. Drop an invoice into the Invoices folder, and a teammate hears about it.
+- **QuirkBooks** (port 8803) is the accounting app. It keeps the company's records: vendors, purchase orders and bills.
+- **The gateway** (port 8788) holds every key. Every call to an AI model goes through it. It also tracks the spending.
+- **The worker** runs a teammate each time something new arrives. It holds no app key.
+- **The scheduler** turns timers into new events. A waiting bill is not forgotten.
+- **The dispatcher** sends the messages that teammates write. A crash never sends a message twice.
+- **The web program** (port 8790) is where people and apps connect. It shows the board.
+
+Start each one in its own terminal window:
 
 ```bash
 npm run lmail
@@ -101,95 +105,65 @@ npm run dispatcher
 npm run web
 ```
 
-Expect: each terminal stays open and runs until you stop it.
+Expect: Each terminal stays open and keeps running until you stop it.
+- **Fix if stuck:** Read the message in that terminal. It names the setting or the port that is wrong.
 
-**Fix if stuck:** If a terminal closes at once, read its last line. It names the setting that is missing.
+### Step 4: Check that each part answers
 
-### Step 4: Check that every process answers
-
-Check that each one answers:
+This command asks each port if it is ready:
 
 ```bash
 for port in 8790 8788 8801 8802 8803; do curl -s -o /dev/null -w "$port %{http_code}\n" localhost:$port/readyz; done
 ```
 
-Expect: five lines, and each one ends in `200`.
+Expect: Five lines appear, and each one ends in `200`.
+- **Fix if stuck:** A `503` means Postgres or file storage is down. The check `/healthz` only shows that the program is running. Read the terminal for that program.
 
-`/readyz` also asks Postgres and storage. So a `503` means one of them is down. `/healthz` only says the process is up.
+Then open http://localhost:8790. Sign in as `ada@bramble.example`. The password is `SEED_USER_PASSWORD` in `.env`.
 
-If Postgres stops or restarts, the processes keep running. They log the dropped connection and connect again when it is back.
-A process you start while Postgres is still starting waits up to two minutes for it.
-If Keycloak is slow to start, each app logs that it is waiting and tries again.
+![Mission Control after sign-in. This is the board where the teammates' work shows.](../images/board.png)
 
-If Postgres keeps restarting, Docker has too little memory. Stop the other stacks you are not using, or give Docker more memory.
+> **Shows:** Mission Control after sign-in. This is the board where the teammates' work shows.
 
-**Fix if stuck:** If a port gives `503`, Postgres or storage is down. Run `docker ps` and start what is missing.
+If Postgres stops or restarts, the programs keep running. They reconnect when it is back. A program that starts while Postgres is still starting waits up to two minutes.
 
-### Step 5: Sign in to Mission Control
+### Step 5: Run the browser test
 
-Open http://localhost:8790 and sign in as `ada@bramble.example`.
-The password is `SEED_USER_PASSWORD` in `.env`.
+```bash
+npm run e2e
+```
 
-![Mission Control after sign-in](../images/board.png)
+Expect: The test checks three views: the admin's, the approver's and the viewer's.
+- **Fix if stuck:** Check that all eight programs from Step 3 are still running.
 
-> **Shows:** Mission Control after sign-in.
+### Step 6: Break it: it: settings check
 
-Expect: Mission Control opens on the board after you sign in.
+An empty value is as bad as a missing one. If `OPENROUTER_API_KEY=` is empty, the gateway still starts. Then it fails on the first call. You will change the check, then watch the test catch it.
 
-**Fix if stuck:** If sign in fails, check `SEED_USER_PASSWORD` in `.env` and try again.
+1. Open `src/server/env.ts` and find `if (!value)` in `setting`.
+2. Change it to `if (value === undefined)`.
+3. Run `npx tsx --test src/server/env.test.ts`.
 
-### Step 6: Reset to a clean morning
+- **Expect:** The test fails with the title "an empty value counts as missing".
+- **Fix if stuck:** Put the line back. Run the test again. It passes.
 
-To give a demo, start from a clean morning:
+### Step 7: Reset for a demo (optional)
 
 ```bash
 npm run demo:reset
 ```
 
-Expect: the command empties the teammates' work and sends six invoices.
-
-It runs only when `.env` has `DEMO_RESET=yes`.
-
-**Fix if stuck:** If nothing happens, check that `.env` has `DEMO_RESET=yes`.
-
-### Step 7: Break it and watch the test fail
-
-An empty value is as bad as a missing one. With `OPENROUTER_API_KEY=` and nothing after it, the gateway would start. Then it would fail on the first call.
-
-1. Open `src/server/env.ts` and find `if (!value)` in `setting`.
-2. Change it to `if (value === undefined)`.
-3. Run `npx tsx --test src/server/env.test.ts`. This test in `src/server/env.test.ts` fails:
-
-   ```text
-   "an empty value counts as missing"
-   ```
-
-4. Put the line back and run the test again. It passes.
-
-**Expect:** the test named above fails. It passes again when you put the line back.
-
-**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+Expect: The command clears the teammates' work, then sends six invoices.
+- **Fix if stuck:** This command runs only when `.env` has `DEMO_RESET=yes`.
 
 ## 4. Code Pointer
 
-- `src/server/env.ts` is the file you change in the last step.
-- `src/server/env.test.ts` holds the test that fails.
-
-**What you have now:**
-
-- Postgres and Keycloak are running.
-- OpenFGA and MinIO are running.
-- Langfuse is running.
-- Three apps and five Mission Control processes, each healthy.
-- One place that reads settings, which refuses to start with a gap.
-- `npm run e2e` is a browser test. It checks the admin's view.
-- It checks the approver's view.
-- It checks the viewer's view.
+- `src/server/env.ts`: reads each setting when a program starts. It stops the program if a setting is missing.
+- `src/server/env.test.ts`: tests that an empty value counts as missing.
 
 ## 5. Self-Check
 
-**Question:** Why does a process refuse to start when one setting is empty?
+- **Question:** Why does a program stop before it does any work when a key is missing?
+- **Answer:** At startup, it checks every setting it needs. If one is missing, it stops and shows the full list. You fix the gap before any work starts.
 
-**Answer:** An empty value is as bad as a missing one. The settings file stops the process at the start, with a message. So the fault shows up at once, not on the first model call.
-
-**Next:** [Meet the apps your teammates work in](01-meet-the-world.md).
+**Next:** [1. Meet the Apps](01-meet-the-world.md)

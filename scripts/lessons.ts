@@ -57,7 +57,7 @@ export function hasFailurePath(block: string): boolean {
 // "Break it" names the file to change in backticks, and the test as `path.test.ts` then "its title".
 export function breakItProblems(file: string, section: string, read: (path: string) => string | null): string[] {
   const problems: string[] = [];
-  const paths = [...section.matchAll(/`([\w./-]+\.tsx?)`/g)].map((match) => match[1]);
+  const paths = [...section.matchAll(/`(?:[^`]*\s)?([\w./-]+\.tsx?)`/g)].map((match) => match[1]);
   const code = paths.filter((path) => !path.endsWith(".test.ts"));
   const tests = paths.filter((path) => path.endsWith(".test.ts"));
   if (!code.length) problems.push(`${file}: "Break it" must name the file you change, in backticks`);
@@ -67,7 +67,7 @@ export function breakItProblems(file: string, section: string, read: (path: stri
   for (const [, snippet] of section.matchAll(/\bfind `([^`\n]+)`/g)) {
     if (!code.some((path) => (read(path) ?? "").includes(snippet))) problems.push(`${file}: "Break it" says to find \`${snippet}\`, which no named file holds`);
   }
-  const titles = [...section.matchAll(/"([^"\n]{12,})"/g)].map((match) => match[1]);
+  const titles = [...section.replace(/`[^`\n]*`/g, "").matchAll(/"([^"\n]{12,})"/g)].map((match) => match[1]);
   if (!titles.length) problems.push(`${file}: "Break it" must quote the title of the test that fails`);
   for (const title of titles) {
     const found = tests.some((path) => (read(path) ?? "").includes(`"${title}"`));

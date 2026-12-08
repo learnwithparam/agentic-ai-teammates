@@ -44,20 +44,20 @@ Every lesson runs on `main` with the stack up. You read the files and run the re
 
 | What you can do after it | The problem it solves |
 | --- | --- |
-| [Start the stack](./docs/learner/00-start-the-stack.md) | Bills pile up, and a missing key shows up at night |
-| [Meet the apps your teammates work in](./docs/learner/01-meet-the-world.md) | A fake inbox proves nothing |
-| [Catch every event in a durable inbox](./docs/learner/02-catch-every-event.md) | A slow model or a crash loses a bill |
-| [Bound the agent loop](./docs/learner/03-bound-the-agent-loop.md) | A confused loop spends all night |
-| [Read an invoice with a graph you can trace](./docs/learner/04-read-an-invoice.md) | One long prompt hides what broke |
-| [Check every invoice before it posts](./docs/learner/05-check-before-you-post.md) | A model should not decide to pay |
-| [Ask a person before a risky action](./docs/learner/06-ask-before-acting.md) | A new bank account gets paid unseen |
-| [Route each call to the right model](./docs/learner/07-route-to-the-right-model.md) | The strongest model on every bill costs too much |
-| [Follow up on time and remember what people decided](./docs/learner/08-remember-and-follow-up.md) | A held bill is forgotten |
-| [Publish the morning news](./docs/learner/09-publish-the-morning-news.md) | A made-up story spreads once it is public |
-| [Send safely, then score the teammate](./docs/learner/10-send-safely-and-score.md) | A crash after a send sends again |
-| [Deploy the teammates to a server](./docs/learner/11-deploy-for-real.md) | A laptop sleeps |
-| [Build a payments teammate from one definition](./docs/learner/12-build-a-payments-teammate.md) | A second teammate should not mean a second system |
-| [Talk to a teammate and hand it work](./docs/learner/13-talk-to-a-teammate.md) | A mail can pretend to be a person asking |
+| [Start the Stack](./docs/learner/00-start-the-stack.md) | Bills pile up, and a missing key shows up at night |
+| [Meet the Apps](./docs/learner/01-meet-the-world.md) | A fake inbox proves nothing |
+| [Catch Every Event](./docs/learner/02-catch-every-event.md) | A slow model or a crash loses a bill |
+| [Bound the Agent Loop](./docs/learner/03-bound-the-agent-loop.md) | A confused loop spends all night |
+| [Read an Invoice with Steps You Can Follow](./docs/learner/04-read-an-invoice.md) | One long prompt hides what broke |
+| [Check Every Invoice Before It Posts](./docs/learner/05-check-before-you-post.md) | A model should not decide to pay |
+| [Ask a Person Before a Risky Action](./docs/learner/06-ask-before-acting.md) | A new bank account gets paid unseen |
+| [Route Each Call to the Right Model](./docs/learner/07-route-to-the-right-model.md) | The strongest model on every bill costs too much |
+| [Follow Up on Time and Remember What People Decided](./docs/learner/08-remember-and-follow-up.md) | A held bill is forgotten |
+| [Publish the Morning News](./docs/learner/09-publish-the-morning-news.md) | A made-up story spreads once it is public |
+| [Send Emails Safely, Then Test the Teammate](./docs/learner/10-send-safely-and-score.md) | A crash after a send sends again |
+| [Run the Teammates on a Server](./docs/learner/11-deploy-for-real.md) | A laptop sleeps |
+| [Build a Payments Teammate from One Folder](./docs/learner/12-build-a-payments-teammate.md) | A second teammate should not mean a second system |
+| [Talk to a Teammate and Hand It Work](./docs/learner/13-talk-to-a-teammate.md) | A mail can pretend to be a person asking |
 
 ## Start
 

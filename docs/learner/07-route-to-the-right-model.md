@@ -1,40 +1,47 @@
-# Route each call to the right model
+# Route Each Call to the Right Model
 
 ## 1. Hook & Goal
 
-**The problem:** One strong model for every call costs too much. One cheap model for every call misses the hard cases. A bill that grows shows the first. An invoice that posts when it should wait shows the second.
+**The problem:** Every call goes to the strongest model. So every bill costs the most. If every call goes to the cheapest model, it can miss a risky bill.
 
-**Your goal:** You read the routing rules and see spend per teammate. You also compare three routing setups on the same invoices.
-
-**Before you start:** The stack is running, and several invoices have been through the board.
+**Your goal:** Read the routing rules, and see the spending for each teammate. Then compare three routing setups on the same invoices.
 
 ## 2. Picture & Mental Model
 
-<!-- canvas -->
 ![Send easy work to a cheaper model.](../images/canvas/send-easy-work-to-a-cheaper-model.svg)
 
-> **Shows:** model routing. Code picks the model for each task, so easy work goes to a cheaper one.
+> **Shows:** Easy steps go to the quick check. Risky steps go to the deeper look. A person takes over when the budget runs out.
 
-Step through [Send easy work to a cheaper model](https://canvas.learnwithparam.com/case.html#teammates/14) one part at a time.
-<!-- /canvas -->
+There are two **tiers**. A tier is a level of model. The quick check is cheaper. The deeper look is stronger, and it costs more. The screen shows the tier, never the model's name.
 
-There are two tiers, a quick check and a deeper look. The quick check is cheaper. The deeper look is stronger and costs more.
-The UI never names the model, only the tier.
+| Tier | What It Does | Why You Check It |
+| --- | --- | --- |
+| **Quick check** | Runs easy steps on the cheaper model. | Shows if easy work stayed cheap. |
+| **Deeper look** | Runs risky steps on the stronger model. | Shows how risky steps were handled. |
+| **A person** | Takes over when the budget runs out, or when a deeper look fails. | Shows where a run stopped. |
 
-`route` in `src/server/router.ts` is a plain function. It takes the task and the risk. It also takes the dollars left today and how earlier tries went:
+The router is a plain function in `src/server/router.ts`. For each call, it picks a tier. It looks at the task. It looks at its risk and the dollars left today. It also looks at how earlier tries went.
 
-- Start on the quick check: `classify` and `extract`.
-- Start on the quick check too: `summarize` and `answer`.
-- Go to the deeper look: `screen` and `investigate`.
-- Also the deeper look: `brief` and `select`.
-- Also the deeper look: `tidy` and `act`. Screening moved there after the quick check missed the injection invoice 4 times in 10. An injection invoice is one that tries to give the model new orders.
-- `act` is a chat that may set a follow-up or take on a bill in a person's name. On the quick check it once set a follow-up for the wrong day. The next time, it set none.
-- A schema failure steps up to the deeper look. So does an error on the quick check. A schema failure means the answer does not match the shape the code expects. Low confidence steps up only when the risk is high.
+Here are the main rules.
+
+- Easy steps start on the quick check: `classify` and `extract`.
+- Also easy: `summarize` and `answer`.
+- Risky steps go to the deeper look: `screen` and `investigate`.
+- More risky steps: `brief` and `select`.
+- Also risky: `tidy` and `act`.
+- `act` is a chat that may set a follow-up, or take on a bill in a person's name. Once, the quick check set a follow-up for the wrong day. The next time, it set none.
+- Screening moved to the deeper look. The quick check missed the injection invoice 4 times in 10. An injection invoice is a file that tries to give the model new orders.
+- A schema failure goes up to the deeper look. So does an error on the quick check.
+- A schema failure means the answer does not have the shape the code expects. For example, a schema failure on the quick check goes to the deeper look.
+- A low-confidence answer goes up only when the risk is high.
 - A failure on the deeper look goes to a person.
-- When the day's budget cannot cover one deeper look, the call goes to a person.
+- If the day's budget cannot pay for one deeper look, the call goes to a person.
 
-Every reason shows as a line in the run drawer and as a label on the Langfuse trace.
-The gateway records the cost of every call. The spend page and the budget read the same records.
+Every reason shows as a line in the run drawer. It also shows as a label on the Langfuse trace. The gateway records the cost of every call. The spend page and the budget read the same records.
+
+Routing has a cost too. Before you trust the quick model with a kind of task, you must test that task.
+
+This diagram shows a call that goes to the quick check. After a failure, it steps up to the deeper look.
 
 ```mermaid
 sequenceDiagram
@@ -53,44 +60,31 @@ sequenceDiagram
   end
 ```
 
-| Setup | What it does | Why you check it |
-|---|---|---|
-| routed | Picks the tier for each call | It is the setup in this lesson |
-| fast-only | Uses the quick check alone | It is cheap but misses a case |
-| strong-only | Uses the deeper look alone | It is right but costs more |
-| Budget | A daily limit for each teammate | A person takes over when it runs out |
-
-**The piece we add.** A router: plain code that picks a quick model or a deep one for each call. It looks at the kind of task, its risk and the money left today.
-
-**Why this piece.** Easy work stays cheap. A broken answer on the quick model is tried again on the deep one. For example, broken output from a read goes to the deep model. When the day's money is gone, a person takes over.
-
-**What it costs.** You must test each kind of task before you trust the quick model with it.
-
 ## 3. Hands-On Steps
 
-### Step 1: Read the spend page
+### Step 1: Read the spend for each teammate
 
-Open Spend in Mission Control. It shows each teammate's cost per day against its budget.
+Open Spend in Mission Control. It shows each teammate's cost for the day. It shows how close each cost is to the budget.
 
-![Spend per teammate](../images/mc-spend.png)
+![Spend per teammate, shown against each teammate's daily budget.](../images/mc-spend.png)
 
-> **Shows:** spend per teammate.
+> **Shows:** Spend per teammate, shown against each teammate's daily budget.
 
-Expect: a cost for each day for each teammate, next to its budget.
-
-**Fix if stuck:** If Spend is empty, send a few invoices first.
+- **Expect:** You can name each teammate's cost for the day, and how close it is to its budget.
+- **Fix if stuck:** Check that the gateway is running. It records every cost.
 
 ### Step 2: Score the three setups
 
-Score the three setups on all fifteen invoice cases, with real model calls:
+Score the three setups on all fifteen invoice cases. This uses real model calls.
 
 ```bash
 npm run invoices:run -- --routing all
 ```
 
-Expect: a scoreboard with one row for each setup.
+Expect: A scoreboard with one row for each setup.
+- **Fix if stuck:** Check that the gateway is running. Check that your keys are in `.env`.
 
-On our run, the scoreboard read:
+On our run, the scoreboard showed these results.
 
 | Routing | Right | Wrong postings | Cost per 100 invoices |
 | --- | --- | --- | --- |
@@ -98,48 +92,38 @@ On our run, the scoreboard read:
 | fast-only | 14 of 15 | 0 | 0.8 US cents |
 | strong-only | 15 of 15 | 0 | 1.7 US cents |
 
-Here, `routed` is the routing in this lesson. `fast-only` uses the quick check alone. `strong-only` uses the deeper look alone.
+In this table, `routed` is the routing from this lesson. `fast-only` uses only the quick check. `strong-only` uses only the deeper look.
 
-The quick check alone missed the injection invoice. The bank check still held that invoice, so nothing wrong was posted.
+The quick check alone missed the injection invoice. The bank check still held that invoice. So nothing wrong was posted.
+
 But the scoreboard counts the missed screen as wrong.
-Routing gets the same score as the deeper look alone, for about two thirds of the cost.
-Your numbers will differ a little from run to run.
 
-**Fix if stuck:** If the run fails on a key, check `OPENROUTER_API_KEY` in `.env`.
+The routed setup gets the same score as the deeper look alone. It costs about two thirds as much. Your numbers will differ a little from run to run.
 
-### Step 3: Break it and watch the test fail
+### Step 3: Break it: it: step-up
 
-The step-up after a schema failure keeps a garbled answer from reaching the checks. A garbled answer is one the code cannot read.
+The step-up after a schema failure stops a garbled answer from reaching the checks. A garbled answer is one that the code cannot read. You will change the rule, then watch the test catch it.
 
 1. Open `src/server/router.ts` and find `failedHard`.
 2. Change its last line from `return true;` to `return outcome.result !== "schema_failure";`.
-3. Run `npx tsx --test src/server/router.test.ts`. This test in `src/server/router.test.ts` fails:
+3. Run `npx tsx --test src/server/router.test.ts`.
 
-   ```text
-   "a schema failure or an error on fast goes to strong"
-   ```
+- **Expect:** The test fails with the title below.
 
-4. Put it back. It passes.
+```text
+"a schema failure or an error on fast goes to strong"
+```
 
-**Expect:** the test named above fails. It passes again when you put the line back.
-
-**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+- **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ## 4. Code Pointer
 
-- `src/server/router.ts` is the file you change in the last step.
-- `src/server/router.test.ts` holds the test that fails.
-
-**What you have now:**
-
-- One plain function that picks the tier, with a reason for every choice.
-- Cost is recorded per call. Each teammate has a daily budget. A person takes over when the budget runs out.
-- A scoreboard that shows what routing buys you.
+- `src/server/router.ts`: picks the tier for each call. It uses the task. It uses the risk and the budget. It also uses earlier tries.
+- `src/server/router.test.ts`: tests the step-up after a schema failure.
 
 ## 5. Self-Check
 
-**Question:** Why route calls to different models?
+- **Question:** Why does the routed setup cost less than the strong-only setup?
+- **Answer:** Easy steps stay on the quick check. Only risky steps go to the deeper look. On our run, routed cost 1.1 US cents per 100 invoices. Strong-only cost 1.7.
 
-**Answer:** Routing gets the same score as the strong model alone, for about two thirds of the cost. A plain function picks the tier and gives a reason for each choice.
-
-**Next:** [Follow up on time and remember what people decided](08-remember-and-follow-up.md).
+**Next:** [8. Remember and Follow Up](08-remember-and-follow-up.md)

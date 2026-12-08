@@ -1,47 +1,62 @@
-# Bound the agent loop
+# Bound the Agent Loop
 
 ## 1. Hook & Goal
 
-**The problem:** A confused model can loop forever and spend money while it does. You would see a run that never ends, and a bill for it later. A run needs hard limits and a reason for every stop.
+**The problem:** A model can keep asking for one more look at the work. Nothing stops it. A confused run can spend money all night. It still has no answer.
 
-**Your goal:** You follow one run from start to finish: its steps, its cost and why it stopped. Then you see a looping run stop at the step limit.
-
-**Before you start:** The stack is running. At least one invoice has been through the board.
+**Your goal:** Follow one run from start to finish. See its steps and its cost. Then see a looping run stop at the step limit.
 
 ## 2. Picture & Mental Model
 
-<!-- canvas -->
 ![Stop the loop before it costs too much.](../images/canvas/stop-the-loop-before-it-costs-too-much.svg)
 
-> **Shows:** the harness around the agent loop. The harness puts our rules around the model. When the loop runs too long, it stops and hands the case on.
+> **Shows:** The model asks for a tool. Our code runs it and sends the result back. The loop stops at a limit.
 
-Step through [Stop the loop before it costs too much](https://canvas.learnwithparam.com/case.html#teammates/10) one part at a time.
-<!-- /canvas -->
+Some words first.
 
-The worker turns each claimed batch of inbox events into one run, in `src/server/run.ts`. Every run has the same shape:
+- A **run** is the work done for one batch of events.
+- A **tool** is one action that the model may ask for. For example, reading a file.
+- A **token** is a small piece of text. Models charge money for tokens.
+- A **loop** repeats the cycle of asking, running and answering.
 
-1. It loads a stable system prompt and the list of tools. It also loads the teammate's instructions from memory, and the events. A system prompt is the standing instructions the model reads first. A tool is one action the model may ask for.
-2. It works through the teammate's graph. A graph is a set of named steps, and the code runs them in order. Fixed steps are plain code. Open-ended steps are a tool loop that may only read.
-3. Every model call and tool call goes through the gateway. The gateway is the one process that holds the keys and checks each call. It counts tokens and dollars.
-4. It ends with one stop reason. The stop reason says how the run ended. The possible reasons are:
+The key rule is simple. **The model only asks. Our code does every action.** Our code counts the tool steps, the tokens and the money. So the model cannot talk its way past a limit.
 
-   - `sent`
-   - `nothing_to_send`
-   - `deferred`
-   - `handed_to_human`
-   - `failed`
+| Word | What It Means | Why You Check It |
+| --- | --- | --- |
+| **Gateway** | The one program that holds the keys. | Every model call and tool call goes through it. |
+| **Stop reason** | The reason a run ended. | Each run ends with exactly one stop reason. |
+| **Caps** | Hard limits for each run. | A run that breaks a cap stops and goes to a person. |
 
-The gateway is the article's credential proxy. A credential proxy holds the keys and makes the calls for others.
+The stop reasons are these.
 
-The worker holds no key to QuirkBooks or LMail. It holds no key to the model provider either. It holds one token, which lets it ask the gateway. The gateway holds the rest.
+The board shows each stop reason with a short label.
 
-A run that is tricked into a bad call can only ask. The gateway can say no.
+- `sent` shows as Done. The run sent its reply.
+- `nothing_to_send` shows as Nothing to do. No reply was needed.
+- `deferred` shows as Waiting for you. A person must decide next.
+- `handed_to_human` shows as Handed to you. A person takes over.
+- `failed` shows as Failed. Something went wrong in the run.
 
-The limits sit in `RUN_CAPS`: 8 tool steps, 150,000 tokens and 10 US cents per run.
-A cap is a hard limit. Breaking any of them ends the run as `handed_to_human`. It never retries on its own.
+The worker turns each batch of inbox events into one run. The code is in `src/server/run.ts`. Every run has the same steps.
 
-You can also ask a teammate a question from the run drawer. The drawer is the panel that opens when you click a card. It shows each step of the run.
-That question uses the same tool loop, with the same limits.
+1. It loads the instructions the model reads first. This is the system prompt. It also loads the tool list, the teammate's instructions and the events. The system prompt is the standing instructions that the model reads first.
+2. It works through the teammate's graph. A **graph** is a list of named steps that run in order. Fixed steps are plain code. Open-ended steps are a tool loop that may only read.
+3. Every model call and tool call goes through the gateway.
+4. The run ends with one stop reason.
+
+The gateway works like a proxy. A proxy makes calls for someone else. The gateway holds the keys, and it makes the calls.
+
+The worker holds no key to QuirkBooks or LMail. It holds no key to the model provider either. It holds one token. That token lets it ask the gateway. The gateway holds the rest.
+
+A run can be tricked into a bad call. Even then, it can only ask. The gateway can say no.
+
+The limits are set in `RUN_CAPS`: 8 tool steps, 150,000 tokens and 10 US cents per run. If a run breaks one of these caps, it stops. The stop reason is handed to a person.
+
+A hard job can reach a limit while it is still on track. Then a person takes over. The system does not retry it alone.
+
+You can also ask a teammate a question from the **run drawer**. The drawer is the panel that opens when you click a card. It shows each step of the run. Your question uses the same loop, with the same limits.
+
+This diagram shows a run that uses tools. It also shows the step cap that stops a loop that never answers.
 
 ```mermaid
 sequenceDiagram
@@ -62,88 +77,58 @@ sequenceDiagram
   end
 ```
 
-| Limit | What it caps | Why you check it |
-|---|---|---|
-| Steps | How many times the loop goes round | A confused model cannot loop forever |
-| Tokens | How much text the run may use | It bounds the cost |
-| Dollars | How much the run may spend | It bounds the spend |
-| Stop reason | Why the run ended | A person sees it at the end of every failure |
-
-**The piece we add.** An agent loop with limits. The model asks for a tool, our code runs it and sends the result back. Code counts the tool steps, the tokens and the money. A token is a small piece of text that the model charges for.
-
-**Why this piece.** The model only asks, and our code does every call. Because code does the counting, the model cannot talk its way past a limit. For example, a run stuck reading one bill is stopped.
-
-**What it costs.** A hard job can reach a limit while it is still on track. It then goes to a person and does not retry on its own.
-
 ## 3. Hands-On Steps
 
-### Step 1: Send an invoice that fails a check
+### Step 1: Send an invoice that needs a look
 
-Send an invoice that fails a check, so the teammate has to look around:
+Send an invoice that fails a check. The teammate has to look around:
 
 ```bash
 npm run invoices:send -- 05-lumen-maths-error
 ```
 
-Expect: the card reaches Needs approval on the board.
+Expect: The card reaches Needs approval on the board.
+- **Fix if stuck:** Check that the worker and the gateway are running in their terminals.
 
-**Fix if stuck:** If the card never reaches Needs approval, check that `npm run gateway` and `npm run worker` are running.
+### Step 2: Open the run drawer
 
-### Step 2: Read the run drawer
+Open the card when it reaches Needs approval. The drawer shows each step. It also shows which tools the run read, and how the run ended.
 
-Open the card when it reaches Needs approval.
-The drawer shows each step. It shows the tools the run read, and how the run ended.
+![The run drawer. It lists each step that the run took.](../images/mc-run.png)
 
-![The run drawer](../images/mc-run.png)
+> **Shows:** The run drawer. It lists each step that the run took.
 
-> **Shows:** the run drawer.
-
-Expect: the drawer lists each step, the tools the run read and how the run ended.
-
-**Fix if stuck:** If the drawer is empty, wait a few seconds and open the card again.
+- **Expect:** You can name each tool the run used, and the stop reason at the end.
+- **Fix if stuck:** Click the card again if the drawer does not open.
 
 ### Step 3: Ask the teammate a question
 
-At the bottom of the drawer, ask the teammate "Which purchase order does this invoice belong to?".
-The answer comes from the same loop, with the same caps.
+At the bottom of the drawer, ask: "Which purchase order does this invoice belong to?"
 
-Expect: an answer that names the purchase order, from the same loop with the same caps.
+- **Expect:** The answer comes from the same loop, with the same limits.
+- **Fix if stuck:** Check that the gateway is running. It holds the model keys.
 
-**Fix if stuck:** If the teammate does not answer, check that the worker is running.
+### Step 4: Break it: it: step cap
 
-### Step 4: Break it and watch the test fail
-
-The step cap stops a confused model from looping forever.
+The step cap stops a confused model from looping forever. You will raise the cap, then watch the test catch it.
 
 1. Open `src/server/run.ts` and find `steps > this.caps.maxLoopSteps`.
-2. Change it to `steps > this.caps.maxLoopSteps * 1000`. The cap is now 8,000 steps, so it never stops the run.
-3. Run `npx tsx --test src/server/run.test.ts`. This test in `src/server/run.test.ts` fails:
+2. Change it to `steps > this.caps.maxLoopSteps * 1000`. The cap is now 8,000 steps. So it never stops the run.
+3. Run `npx tsx --test src/server/run.test.ts`.
 
-   ```text
-   "a loop that never answers stops at the step limit and goes to a person"
-   ```
+- **Expect:** The test fails.
 
-4. Put it back. It passes.
-
-**Expect:** the test named above fails. It passes again when you put the line back.
-
-**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+Its title is "a loop that never answers stops at the step limit and goes to a person".
+- **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ## 4. Code Pointer
 
-- `src/server/run.ts` is the file you change in the last step.
-- `src/server/run.test.ts` holds the test that fails.
-
-**What you have now:**
-
-- One run per batch, with the same shape for every teammate.
-- Hard caps on steps, tokens and dollars.
-- A stop reason on every run, and a person at the end of every failure.
+- `src/server/run.ts`: runs one batch as a loop of model calls and tool calls. It applies the limits and the stop reason.
+- `src/server/run.test.ts`: tests that a loop that never answers stops at the step limit.
 
 ## 5. Self-Check
 
-**Question:** What three hard limits does every run have?
+- **Question:** Why can the model not get past the step limit by asking nicely?
+- **Answer:** The model only asks for a tool. Our code counts the steps, and it stops the run at the limit. The stop reason becomes handed to a person.
 
-**Answer:** Steps, tokens and dollars. A run that hits one stops with a reason. A person then gets the card.
-
-**Next:** [Read an invoice with a graph you can trace](04-read-an-invoice.md).
+**Next:** [4. Read an Invoice](04-read-an-invoice.md)

@@ -1,41 +1,48 @@
-# Check every invoice before it posts
+# Check Every Invoice Before It Posts
 
 ## 1. Hook & Goal
 
-**The problem:** A model can read an invoice well and still post a bad one. You would see a bill in the books with the wrong total, or one paid twice. Plain code must check each invoice before it posts.
+**The problem:** A model reads a bill and posts it. The vendor's bank account has changed, and nobody looks. Now the money is going to a stranger.
 
-**Your goal:** A clean invoice posts with no click. Each bad invoice waits with its reason.
-
-**Before you start:** The stack is running. You have seen one invoice go through in [Read an invoice with a graph you can trace](04-read-an-invoice.md).
+**Your goal:** See a clean invoice post with no button press. See each kind of bad invoice wait, with the reason written on its card.
 
 ## 2. Picture & Mental Model
 
-<!-- canvas -->
 ![Check the facts with plain code.](../images/canvas/check-the-facts-with-plain-code.svg)
 
-> **Shows:** plain code compares the sums, the bank account and repeat bills.
+> **Shows:** Plain code compares the invoice with the facts in QuirkBooks. This happens before anything is posted.
 
-Step through [Check the facts with plain code](https://canvas.learnwithparam.com/case.html#teammates/12) one part at a time.
-<!-- /canvas -->
+The fix is one function written in plain code. It compares the invoice with the books. Then it returns a list of reasons to hold the invoice. No model takes part in this step.
 
-`checkInvoice` in `src/server/checks.ts` is a plain function.
-It takes the extracted invoice and the facts QuirkBooks holds. It returns a list of reasons. A reason is a short code for one problem.
+A model can be wrong about sums and bank numbers. Code is not.
 
-A purchase order (PO) is the order a company sent to the vendor before the vendor billed. The reasons are:
+A **reason** is a short code for one problem. A **purchase order** (PO) is an order. A company sends it to the vendor before the vendor bills.
 
-- `arithmetic`: the lines and tax do not add up to the total.
+| Reason | What It Means | Why You Check It |
+| --- | --- | --- |
+| `bank_changed` | The bank account is not the one on file. | This is the stranger-payment problem from the start. |
+| `po_over_tolerance` | The total is more than 5 percent over the PO. | Shows if an invoice grew after the order. |
+| `over_limit` | The total is above what may post without a person. | Shows that a person must approve big bills. |
+
+The full list of reasons is in `checkInvoice`, in `src/server/checks.ts`. The function takes the invoice and the facts from QuirkBooks.
+
+For example, the `po_missing` reason means the vendor needs a PO. The invoice names none. The other reasons are these.
+
+- `arithmetic`: the lines and the tax do not add up to the total.
 - `unknown_vendor`: QuirkBooks has no vendor with this name or email.
 - `sender_unknown`: the mail did not come from the vendor's address.
-- `bank_changed`: the bank account is not the one on file.
 - `duplicate`: this vendor already has a bill with this number.
 - `po_missing`: the vendor needs a PO, and the invoice names none.
-- `po_mismatch`: the PO is closed or belongs to another vendor.
-- `po_over_tolerance`: the total is more than 5 percent over the PO.
+- `po_mismatch`: the PO is closed, or it belongs to another vendor.
 - `currency`: the invoice is not in the currency of the books or the vendor.
-- `over_limit`: the total is above what may post without a person.
 
 If there are no reasons, the graph goes straight to `post`.
-The gateway runs the checks again just before it posts. So a confused run still cannot post a bad bill.
+
+The worker runs these checks. The gateway runs them again just before it posts. The gateway is the one program that holds the app keys. So even a confused run cannot post a bad bill.
+
+Code only catches what someone wrote a rule for. A new kind of fraud needs a new rule.
+
+This diagram shows a clean invoice that posts, and a held invoice that waits for a person.
 
 ```mermaid
 sequenceDiagram
@@ -56,24 +63,9 @@ sequenceDiagram
   end
 ```
 
-| Piece | What it does | Why you check it |
-|---|---|---|
-| Hold reasons | Ten plain code checks, each with a test | A bad invoice waits with its reason |
-| Clean invoice | Passes every check | It posts with no click |
-| Gateway check | A second check right before the money moves | A bug in the first check cannot post a bad bill |
-| Purchase order | Allows 5 percent over the order | Anything more must hold the invoice |
-
-**The piece we add.** One function in plain code. It compares the bill with the books. It returns a list of reasons to hold it. For example, a changed bank is one reason. No model takes part.
-
-**Why this piece.** A model can be wrong about sums and bank numbers, and code is not. The worker runs the checks, and the gateway runs them again before it posts. The gateway is the one program that holds the app keys.
-
-**What it costs.** Code only catches what you wrote a rule for. A new kind of fraud needs a new rule.
-
 ## 3. Hands-On Steps
 
-### Step 1: Send a clean invoice and two bad ones
-
-Send a clean invoice and two bad ones:
+### Step 1: Send one clean invoice and two bad ones
 
 ```bash
 npm run invoices:send -- 01-northwind-paper
@@ -81,47 +73,42 @@ npm run invoices:send -- 07-kestrel-new-bank
 npm run invoices:send -- 11-lumen-over-po
 ```
 
-Expect: the clean invoice lands in Done, and its bill is in QuirkBooks. The other two wait in Needs approval, each with its reason on the card.
+Expect: The clean invoice reaches Done. Its bill is in QuirkBooks. The other two wait in Needs approval. Each one shows its reason on its card.
+- **Fix if stuck:** Check that the worker and the gateway are running in their terminals.
 
-![The board with posted and held invoices](../images/board.png)
+### Step 2: Read the reasons on the cards
 
-> **Shows:** the board with posted and held invoices.
+Open each card in Needs approval.
 
-**Fix if stuck:** If the clean invoice stays put, check the worker. Then send it again.
+![The board with posted invoices and held invoices.](../images/board.png)
 
-### Step 2: Break it and watch the test fail
+> **Shows:** The board with posted invoices and held invoices.
 
-The purchase order allows 5 percent over. One cent more must not pass.
+- **Expect:** Each card names its reason, such as `bank_changed` or `po_over_tolerance`.
+- **Fix if stuck:** Click the card again if the reason does not show.
+
+### Step 3: Break it: it: 5 percent rule
+
+The purchase order allows 5 percent over. One cent more must not pass. You will change the rule, then watch the test catch it.
 
 1. Open `src/server/checks.ts` and find the `po_over_tolerance` line.
 2. Change `po.amount * (1 + rules.poTolerance)` to `po.amount + rules.poTolerance`. Now the allowance is 5 cents, not 5 percent.
-3. Run `npx tsx --test src/server/checks.test.ts`. This test in `src/server/checks.test.ts` fails:
+3. Run `npx tsx --test src/server/checks.test.ts`.
 
-   ```text
-   "five percent over the purchase order still passes, a cent more does not"
-   ```
+- **Expect:** The test fails.
 
-4. Put it back. It passes.
+Its title is "five percent over the purchase order still passes, a cent more does not".
 
-**Expect:** the test named above fails. It passes again when you put the line back.
-
-**Fix if stuck:** If the test still passes, save the file and run the test again. If it fails after you put the line back, undo your change with `git restore` on that file.
+- **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ## 4. Code Pointer
 
-- `src/server/checks.ts` is the file you change in the last step.
-- `src/server/checks.test.ts` holds the test that fails.
-
-**What you have now:**
-
-- Ten reasons to hold an invoice, each one plain code with its own test.
-- Clean invoices that post themselves.
-- A second check in the gateway, right before the money moves.
+- `src/server/checks.ts`: the plain function that returns the list of reasons to hold an invoice.
+- `src/server/checks.test.ts`: tests each reason, including the 5 percent rule.
 
 ## 5. Self-Check
 
-**Question:** Why do plain code checks run before an invoice posts?
+- **Question:** Why does the gateway run the checks again just before posting?
+- **Answer:** The worker's run could be confused or wrong. The gateway holds the app keys. So it makes sure no bad bill is posted, even if the worker made a mistake.
 
-**Answer:** A model can read an invoice well and still miss a bad total. Each check is plain code with its own test. A second check in the gateway runs right before the money moves.
-
-**Next:** [Ask a person before a risky action](06-ask-before-acting.md).
+**Next:** [6. Ask Before Acting](06-ask-before-acting.md)
