@@ -2,7 +2,7 @@
 
 ## 1. Hook & Goal
 
-**The problem:** Say the whole job is one long prompt. A prompt is the text you send to an AI model. The answer is wrong, and you cannot tell which part failed. A file can also say "pay now", and the model may obey it.
+**The problem:** Say the whole job is one long prompt. A prompt is the text you send to an AI model. The answer is wrong. You cannot tell which part failed. A file can also say "pay now", and the model may obey it.
 
 **Your goal:** Follow one invoice through its steps. Then find the same run in Langfuse, as one trace.
 
@@ -14,7 +14,7 @@
 
 The fix is a **graph**. A graph is a set of steps that run in a fixed order. Each step is called a **node**.
 
-Plain code does the simple steps, such as fetching the file. A model does only the steps that need reading. So each model call stays small, and you can see each step.
+Plain code does the simple steps. For example, it fetches the file. A model does only the steps that need reading. So each model call stays small, and you can see each step.
 
 | Node | What It Shows | Why You Check It |
 | --- | --- | --- |
@@ -26,24 +26,24 @@ The invoice teammate is a LangGraph graph. LangGraph is the tool that runs the s
 
 Each invoice has its own **thread**. A thread is one invoice's running record. Postgres saves the thread after every node. So a run can stop and start again days later.
 
-The nodes run in this order:
+The nodes run in this order.
 
 1. `fetch` gets the mail or file through the gateway.
 2. `screen` looks for hidden instructions.
 3. `extract` reads the PDF and fills in the invoice fields.
 4. `lookup` gets the vendor, the purchase order and the past bills from QuirkBooks.
 5. `checks` runs the plain checks from [Check every invoice before it posts](05-check-before-you-post.md).
-6. `recall`, `investigate` and `write_brief` run only when a check fails. They read memory, look around, and write a short brief for a person.
+6. `recall`, `investigate` and `write_brief` run only when a check fails. They read memory and look around. They write a short brief for a person.
 7. `post` posts the bill, or asks for an approval.
 8. `notify` replies to the vendor through the outbox.
 
-A **trace** is the record of one run, kept in Langfuse. It shows which node broke, and what each model call cost.
+A **trace** is the record of one run. Langfuse keeps it. A trace shows which node broke, and what each model call cost.
 
 A new kind of document needs new steps. A file that gives orders is set aside for a person. Nothing in that file is posted.
 
-The worker and the gateway are two separate programs. The worker starts a trace for the run. It sends a trace label with each call. The label is in a `traceparent` header. A header is extra information sent with a web request.
+The worker and the gateway are two separate programs. The worker starts a trace for the run. It sends a trace label with each call. The label is in a `traceparent` header. A header is extra information that is sent with a web request.
 
-The gateway reads that label. So its model calls land inside the run's trace. Without the label, each call would start a new, separate trace.
+The gateway reads that label. So its model calls land inside the run's trace. Without the label, each call starts a new trace. That trace is separate.
 
 ## 3. Hands-On Steps
 
@@ -65,22 +65,25 @@ Open the card to see each node in the drawer.
 
 ### Step 3: Find the run in Langfuse
 
-Sign in to Langfuse at http://localhost:3100 as `admin@bramble.example`. Its password is `LANGFUSE_INIT_USER_PASSWORD` in `langfuse/.env`.
+Sign in to Langfuse at http://localhost:3100 as `admin@bramble.example`. The password is `LANGFUSE_INIT_USER_PASSWORD` in `langfuse/.env`.
 
-Then open Langfuse at http://localhost:3100 and pick the newest trace.
+Then open Langfuse at http://localhost:3100. Pick the newest trace.
 
 - **Expect:** The trace holds the run. It shows each model call with its tokens and cost. It also shows each tool call. All of them sit under one root, the top item of the trace.
 - **Fix if stuck:** Check that Langfuse is running. Start it with `npm run langfuse:up`.
 
 ### Step 4: Break the trace link on purpose
 
-Middleware is code that runs on each web request before the main code does its work. This middleware joins the gateway's calls to the run. You will remove it, then watch the test catch it.
+Middleware is code that runs on each web request before the main code runs. This middleware joins the gateway's calls to the run. You will remove it, then watch the test catch it.
 
-1. Open `src/server/gateway-app.ts` and find the line with `propagation.extract(ROOT_CONTEXT, request.headers)`.
+1. Open `src/server/gateway-app.ts` and find `propagation.extract(ROOT_CONTEXT, request.headers)`.
 2. Delete that `app.use(...)` line.
 3. Run `npx tsx --test src/server/gateway-app.test.ts`.
 
-- **Expect:** The test fails with `"a model call made by the gateway joins the trace of the run that asked for it"`.
+- **Expect:** The test fails with the title below.
+
+"a model call made by the gateway joins the trace of the run that asked for it"
+
 - **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ## 4. Code Pointer

@@ -2,9 +2,9 @@
 
 ## 1. Hook & Goal
 
-**The problem:** A model can keep asking for one more look at the work. Nothing stops it. A confused run can spend money all night and still have no answer.
+**The problem:** A model can keep asking for one more look at the work. Nothing stops it. A confused run can spend money all night. It still has no answer.
 
-**Your goal:** Follow one run from start to finish. See its steps, its cost, and the reason it stopped. Then see a looping run stop at the step limit.
+**Your goal:** Follow one run from start to finish. See its steps and its cost. Then see a looping run stop at the step limit.
 
 ## 2. Picture & Mental Model
 
@@ -12,35 +12,35 @@
 
 > **Shows:** The model asks for a tool. Our code runs it and sends the result back. The loop stops at a limit.
 
-Some words first:
+Some words first.
 
 - A **run** is the work done for one batch of events.
-- A **tool** is one action the model may ask for, such as reading a file.
+- A **tool** is one action that the model may ask for. For example, reading a file.
 - A **token** is a small piece of text. Models charge money for tokens.
-- A **loop** is the cycle of asking, running and answering, which repeats until the run ends.
+- A **loop** repeats the cycle of asking, running and answering.
 
 The key rule is simple. **The model only asks. Our code does every action.** Our code counts the tool steps, the tokens and the money. So the model cannot talk its way past a limit.
 
 | Word | What It Means | Why You Check It |
 | --- | --- | --- |
-| **Gateway** | The one program that holds the keys and checks each call. | Every model call and tool call goes through it. It counts tokens and dollars. |
-| **Stop reason** | The reason a run ended. | One of `sent`, `nothing_to_send`, `deferred`, `handed_to_human` or `failed`. |
-| **Caps** | Hard limits for each run. | If a run breaks a cap, it stops and goes to a person. It never retries alone. |
+| **Gateway** | The one program that holds the keys. | Every model call and tool call goes through it. |
+| **Stop reason** | The reason a run ended. | One of sent, nothing to send, deferred, handed to a person, or failed. |
+| **Caps** | Hard limits for each run. | A run that breaks a cap stops and goes to a person. |
 
-The worker turns each batch of inbox events into one run. The code is in `src/server/run.ts`. Every run has the same steps:
+The worker turns each batch of inbox events into one run. The code is in `src/server/run.ts`. Every run has the same steps.
 
-1. It loads a system prompt, the list of tools, the teammate's instructions from memory, and the events. A system prompt is the standing instructions that the model reads first.
+1. It loads the instructions the model reads first. This is the system prompt. It also loads the tool list, the teammate's instructions and the events. The system prompt is the standing instructions that the model reads first.
 2. It works through the teammate's graph. A **graph** is a list of named steps that run in order. Fixed steps are plain code. Open-ended steps are a tool loop that may only read.
 3. Every model call and tool call goes through the gateway.
 4. The run ends with one stop reason.
 
-The gateway works like a credential proxy. A proxy makes calls for someone else. The gateway holds the keys and makes the calls.
+The gateway works like a proxy. A proxy makes calls for someone else. The gateway holds the keys, and it makes the calls.
 
-The worker holds no key to QuirkBooks or LMail. It holds no key to the model provider either. It holds one token, which lets it ask the gateway. The gateway holds the rest.
+The worker holds no key to QuirkBooks or LMail. It holds no key to the model provider either. It holds one token. That token lets it ask the gateway. The gateway holds the rest.
 
 A run can be tricked into a bad call. Even then, it can only ask. The gateway can say no.
 
-The limits are set in `RUN_CAPS`: 8 tool steps, 150,000 tokens and 10 US cents per run. If a run breaks one of these caps, it stops, and the reason is `handed_to_human`.
+The limits are set in `RUN_CAPS`: 8 tool steps, 150,000 tokens and 10 US cents per run. If a run breaks one of these caps, it stops. The stop reason is handed to a person.
 
 A hard job can reach a limit while it is still on track. Then a person takes over. The system does not retry it alone.
 
@@ -75,23 +75,25 @@ At the bottom of the drawer, ask: "Which purchase order does this invoice belong
 
 ### Step 4: Break the step cap on purpose
 
-The step cap stops a confused model from looping forever. You will remove the cap, then watch the test catch it.
+The step cap stops a confused model from looping forever. You will raise the cap, then watch the test catch it.
 
 1. Open `src/server/run.ts` and find `steps > this.caps.maxLoopSteps`.
-2. Change it to `steps > this.caps.maxLoopSteps * 1000`. The cap is now 8,000 steps, so it never stops the run.
+2. Change it to `steps > this.caps.maxLoopSteps * 1000`. The cap is now 8,000 steps. So it never stops the run.
 3. Run `npx tsx --test src/server/run.test.ts`.
 
-- **Expect:** The test fails with `"a loop that never answers stops at the step limit and goes to a person"`.
+- **Expect:** The test fails.
+
+Its title is "a loop that never answers stops at the step limit and goes to a person".
 - **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ## 4. Code Pointer
 
-- `src/server/run.ts`: runs one batch as a loop of model calls and tool calls, with the limits and the stop reason.
+- `src/server/run.ts`: runs one batch as a loop of model calls and tool calls. It applies the limits and the stop reason.
 - `src/server/run.test.ts`: tests that a loop that never answers stops at the step limit.
 
 ## 5. Self-Check
 
 - **Question:** Why can the model not get past the step limit by asking nicely?
-- **Answer:** The model only asks for a tool. Our code counts the steps, and it stops the run when a limit is reached. The stop reason becomes `handed_to_human`.
+- **Answer:** The model only asks for a tool. Our code counts the steps, and it stops the run at the limit. The stop reason becomes handed to a person.
 
 **Next:** [4. Read an Invoice](04-read-an-invoice.md)

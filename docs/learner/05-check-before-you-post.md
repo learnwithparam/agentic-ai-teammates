@@ -12,9 +12,11 @@
 
 > **Shows:** Plain code compares the invoice with the facts in QuirkBooks. This happens before anything is posted.
 
-The fix is one function written in plain code. It compares the invoice with the books, and it returns a list of reasons to hold the invoice. No model takes part in this step. A model can be wrong about sums and bank numbers. Code is not.
+The fix is one function written in plain code. It compares the invoice with the books. Then it returns a list of reasons to hold the invoice. No model takes part in this step.
 
-A **reason** is a short code for one problem. A **purchase order**, or PO, is an order that a company sent to the vendor before the vendor billed.
+A model can be wrong about sums and bank numbers. Code is not.
+
+A **reason** is a short code for one problem. A **purchase order** (PO) is an order. A company sends it to the vendor before the vendor bills.
 
 | Reason | What It Means | Why You Check It |
 | --- | --- | --- |
@@ -22,7 +24,9 @@ A **reason** is a short code for one problem. A **purchase order**, or PO, is an
 | `po_over_tolerance` | The total is more than 5 percent over the PO. | Shows if an invoice grew after the order. |
 | `over_limit` | The total is above what may post without a person. | Shows that a person must approve big bills. |
 
-The full list of reasons is in `checkInvoice`, in `src/server/checks.ts`. The function takes the invoice and the facts from QuirkBooks. The other reasons are:
+The full list of reasons is in `checkInvoice`, in `src/server/checks.ts`. The function takes the invoice and the facts from QuirkBooks.
+
+For example, the `po_missing` reason means the vendor needs a PO. The invoice names none. The other reasons are these.
 
 - `arithmetic`: the lines and the tax do not add up to the total.
 - `unknown_vendor`: QuirkBooks has no vendor with this name or email.
@@ -48,7 +52,7 @@ npm run invoices:send -- 07-kestrel-new-bank
 npm run invoices:send -- 11-lumen-over-po
 ```
 
-- **Expect:** The clean invoice reaches Done, and its bill is in QuirkBooks. The other two wait in Needs approval, and each one shows its reason on its card.
+- **Expect:** The clean invoice reaches Done. Its bill is in QuirkBooks. The other two wait in Needs approval. Each one shows its reason on its card.
 - **Fix if stuck:** Check that the worker and the gateway are running in their terminals.
 
 ### Step 2: Read the reasons on the cards
@@ -66,7 +70,10 @@ The purchase order allows 5 percent over. One cent more must not pass. You will 
 2. Change `po.amount * (1 + rules.poTolerance)` to `po.amount + rules.poTolerance`. Now the allowance is 5 cents, not 5 percent.
 3. Run `npx tsx --test src/server/checks.test.ts`.
 
-- **Expect:** The test fails with `"five percent over the purchase order still passes, a cent more does not"`.
+- **Expect:** The test fails.
+
+Its title is "five percent over the purchase order still passes, a cent more does not".
+
 - **Fix if stuck:** Put the line back. Run the test again. It passes.
 
 ## 4. Code Pointer
@@ -77,6 +84,6 @@ The purchase order allows 5 percent over. One cent more must not pass. You will 
 ## 5. Self-Check
 
 - **Question:** Why does the gateway run the checks again just before posting?
-- **Answer:** The worker's run could be confused or wrong. The gateway holds the app keys, so it makes sure no bad bill is posted, even if the worker made a mistake.
+- **Answer:** The worker's run could be confused or wrong. The gateway holds the app keys. So it makes sure no bad bill is posted, even if the worker made a mistake.
 
 **Next:** [6. Ask Before Acting](06-ask-before-acting.md)
