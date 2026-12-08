@@ -6,9 +6,9 @@
 
 **Your goal:** Run the stack, check that each part answers, and meet the parts your teammates use.
 
-**What we are building.** Three AI teammates for a design studio, Bramble Studio. The invoice teammate reads bills and posts them to the books. When a check fails, it waits for a person. The news teammate prepares a morning news page. The payments teammate prepares a pay run for a person to approve.
+**What we are building.** Three AI teammates for a design studio, Bramble Studio. The invoice teammate reads bills and posts them to QuirkBooks, the accounting app. When a check fails, it waits for a person. The news teammate prepares a morning news page. The payments teammate prepares a pay run for a person to approve.
 
-**What runs.** Three apps stand in for real tools: LMail for mail, LDrive for shared files, and QuirkBooks for the books. Five Mission Control processes run the teammates and show their work on a board. This lesson starts all of them.
+**What runs.** Three apps stand in for real tools: LMail for mail, LDrive for shared files, and QuirkBooks for accounting. QuirkBooks keeps the company's accounting records: its vendors, purchase orders and bills. Five Mission Control processes run the teammates and show their work on a board. This lesson starts all of them.
 
 **How we verify.** Each part must answer its health check. Then you sign in to the board and run one browser test that checks each person's view.
 
@@ -61,7 +61,7 @@ There are eight parts to start. Three are apps that stand in for real tools, and
 
 - **LMail** (port 8801) is the mail. It takes real mail on port 2525.
 - **LDrive** (port 8802) holds shared folders. Drop an invoice into Invoices and a teammate hears about it.
-- **QuirkBooks** (port 8803) keeps the books: vendors, purchase orders and bills.
+- **QuirkBooks** (port 8803) is the accounting app. It keeps the company's records: vendors, purchase orders and bills.
 - **The gateway** (port 8788) holds every key. Every model call goes through it, and it keeps the spend.
 - **The worker** runs the teammate on each new inbox event. It holds no app key.
 - **The scheduler** turns timers into inbox events, so a waiting bill is not forgotten.
