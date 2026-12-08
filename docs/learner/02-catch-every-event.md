@@ -30,7 +30,9 @@ The handler never reads the mail. It never runs a teammate. Saving a row is quic
 
 The worker takes its work in `src/server/inbox.ts`.
 
-A **lock** lets one worker read an inbox at a time. A **claim** means the worker marks a batch of events as its own. Each claim has a **lease**. A lease is a time limit. If the worker crashes, the lease runs out. Then the next claim takes those events again.
+A **lock** lets one worker read an inbox at a time. A **claim** means the worker marks a batch of events as its own.
+
+Each claim has a **lease**. A lease is a time limit. If the worker crashes, the lease runs out. Then the next claim takes those events again.
 
 After the last allowed try, an event is marked **dead**. A dead event failed every try. No worker tries it again.
 
