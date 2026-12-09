@@ -20,7 +20,7 @@ For example, the invoice teammate reads a vendor's invoice email here. Then it p
 - Each person opens their own mailbox.
 - Each person also opens their company's shared accounts payable mailbox.
 - An admin opens every mailbox, including the vendors'.
-- Mission Control's key may use only `ap@bramble.example`.
+- Mission Control's key can use only `ap@bramble.example`.
 
 ## Program API
 

@@ -19,7 +19,7 @@ For example, a vendor's invoice file goes into the Invoices folder. The invoice 
 
 - Any signed-in person sees the folders and downloads files.
 - A person uploads a file on the web page.
-- Only the uploader or an admin may move a file to the trash.
+- Only the uploader or an admin can move a file to the trash.
 
 ## Program API
 

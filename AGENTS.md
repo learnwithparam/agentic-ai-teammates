@@ -11,13 +11,13 @@ run the flow, then remove one named guard and watch its test fail. There are no 
   `scripts/check-repo.ts` fails these words in `src/`, `apps/` and `news/src/`.
 - `process.env` is read only in `src/server/env.ts`. A missing setting stops the process with
   where to get it.
-- Models live in `src/server/models.ts` only; `scripts/check-models.ts` checks them against
+- Models live in `src/server/models.ts` only. `scripts/check-models.ts` checks them against
   OpenRouter's live list. Never send `temperature` to the strong model. Never show a model name in the UI.
-- Permissions live in `infra/openfga/model.fga`; its tests are `infra/openfga/model.fga.yaml`.
+- Permissions live in `infra/openfga/model.fga`. Its tests are `infra/openfga/model.fga.yaml`.
 - Secrets are written to `.env` by `npm run setup` and never printed or passed on a command line.
 - Dependencies are pinned exactly.
-- Code passes `scripts/readable.ts`; pages pass `scripts/plain-english.ts`.
-- A new teammate starts from `npm run teammate:new` and the `new-teammate` skill; `docs/teammates.md` is its field reference.
+- Code passes `scripts/readable.ts`. Pages pass `scripts/plain-english.ts`.
+- A new teammate starts from `npm run teammate:new` and the `new-teammate` skill. `docs/teammates.md` is its field reference.
 
 ## Gate
 

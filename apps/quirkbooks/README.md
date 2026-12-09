@@ -16,8 +16,8 @@ For example, a bill that Mission Control posts shows in the Bills tab. The tab a
 ## Who may do what
 
 - Any signed-in person reads the books.
-- Only an admin may change a vendor's bank account.
-- Only an admin may mark a bill paid on the web page.
+- Only an admin can change a vendor's bank account.
+- Only an admin can mark a bill paid on the web page.
 
 ## Program API
 
