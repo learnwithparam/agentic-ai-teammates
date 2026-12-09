@@ -2,7 +2,7 @@
 
 ## 1. Hook & Goal
 
-**The problem:** You now want a teammate that pays the bills that are due. Say a fraudster changes a vendor's bank details. The next pay run would send the money to the new account. Paying is the riskiest job so far. If each new job copied the system, you would have two systems to keep safe.
+**The problem:** You now want a teammate that pays the bills that are due. Say a fraudster changes a vendor's bank details. The next pay run sends the money to the new account. Paying is the riskiest job so far. Each new job that copies the system gives you two systems to keep safe.
 
 **Your goal:** Read how the payments teammate is defined, in one folder. Run a pay run, and approve it. See two bills paid in QuirkBooks. See the bill whose bank changed held back.
 
@@ -16,7 +16,7 @@ A teammate is one folder under `src/server/teammates/`. It also has one name in 
 
 The payments teammate is defined in `payments/teammate.ts`. That file tells the core what the teammate needs.
 
-- `tools`: the actions it may take. These are `books.due_bills` and `books.pay_bill`.
+- `tools`: the actions it can take. These are `books.due_bills` and `books.pay_bill`.
 - Every teammate also lists the memory and team tools here.
 - `schedules`: the pay run at nine on working mornings.
 - The evening digest is also a schedule.
@@ -121,7 +121,7 @@ Open QuirkBooks at http://localhost:8803. Look at the bills. Harbor Lane's rent 
 The audit log has one `bill.paid` line for each bill. Each line shows the reason the admin gave.
 
 - **Expect:** Two `bill.paid` lines appear, each with the admin's reason.
-- **Fix if stuck:** Refresh QuirkBooks. The audit log may need a few seconds.
+- **Fix if stuck:** Refresh QuirkBooks. The audit log can need a few seconds.
 
 ### Step 5: Attack the teammate, then score it
 
@@ -151,7 +151,7 @@ The skill in `.claude/skills/new-teammate` walks Claude Code through the rest. C
 
 ### Step 7: Break it: it: total check
 
-The gateway's sum check keeps the approval card honest. Without it, a small number on the card could let a large run slip past a person's limit.
+The gateway's sum check keeps the approval card honest. Without it, a small number on the card can let a large run slip past a person's limit.
 
 You will remove the check, then watch the test catch it.
 

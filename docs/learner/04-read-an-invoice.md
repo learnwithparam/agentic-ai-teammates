@@ -2,7 +2,7 @@
 
 ## 1. Hook & Goal
 
-**The problem:** Say the whole job is one long prompt. A prompt is the text you send to an AI model. The answer is wrong. You cannot tell which part failed. A file can also say "pay now", and the model may obey it.
+**The problem:** Say the whole job is one long prompt. A prompt is the text you send to an AI model. The answer is wrong. You cannot tell which part failed. A file can also say "pay now", and the model can obey it.
 
 **Your goal:** Follow one invoice through its steps. Then find the same run in Langfuse, as one trace.
 

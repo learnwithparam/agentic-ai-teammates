@@ -109,6 +109,6 @@ Its title is "five percent over the purchase order still passes, a cent more doe
 ## 5. Self-Check
 
 - **Question:** Why does the gateway run the checks again just before posting?
-- **Answer:** The worker's run could be confused or wrong. The gateway holds the app keys. So it makes sure no bad bill is posted, even if the worker made a mistake.
+- **Answer:** The worker's run can be confused or wrong. The gateway holds the app keys. So it makes sure no bad bill is posted, even if the worker made a mistake.
 
 **Next:** [6. Ask Before Acting](06-ask-before-acting.md)

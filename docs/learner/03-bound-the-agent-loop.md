@@ -15,7 +15,7 @@
 Some words first.
 
 - A **run** is the work done for one batch of events.
-- A **tool** is one action that the model may ask for. For example, reading a file.
+- A **tool** is one action that the model can ask for. For example, reading a file.
 - A **token** is a small piece of text. Models charge money for tokens.
 - A **loop** repeats the cycle of asking, running and answering.
 
@@ -40,7 +40,7 @@ The board shows each stop reason with a short label.
 The worker turns each batch of inbox events into one run. The code is in `src/server/run.ts`. Every run has the same steps.
 
 1. It loads the instructions the model reads first. This is the system prompt. It also loads the tool list, the teammate's instructions and the events. The system prompt is the standing instructions that the model reads first.
-2. It works through the teammate's graph. A **graph** is a list of named steps that run in order. Fixed steps are plain code. Open-ended steps are a tool loop that may only read.
+2. It works through the teammate's graph. A **graph** is a list of named steps that run in order. Fixed steps are plain code. Open-ended steps are a tool loop that can only read.
 3. Every model call and tool call goes through the gateway.
 4. The run ends with one stop reason.
 

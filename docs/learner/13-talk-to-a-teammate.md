@@ -16,7 +16,7 @@ The chat panel is "Talk to Invoice teammate". It sits on the right side of Missi
 
 A chat message is an inbox event, like a mail. A run answers it. The run uses the teammate's own tools and rules. The work never gets more access than the person who asked for it.
 
-The teammate's definition sets how far chat may go. The setting is `capabilities.chat`.
+The teammate's definition sets how far chat can go. The setting is `capabilities.chat`.
 
 | Level | What It Can Do | Why You Check It |
 | --- | --- | --- |
@@ -37,8 +37,8 @@ Three quick messages from one person become one answer. The worker takes them in
 When the approver hands over a bill, the gateway checks four things before the work starts.
 
 1. The thread is a person's message, not an invoice or a mail.
-2. The person may decide approvals. A viewer can only ask questions.
-3. The document is one that the teammate may see.
+2. The person can decide approvals. A viewer can only ask questions.
+3. The document is one that the teammate can see.
 4. A quick model reads the approver's own words. It judges whether the approver asked for this. The model never sees a summary of those words. So a mail that says "Ravi asked me to post this" does not count.
 
 The request carries the approver as its authority. When the bill is checked, the teammate's own auto-post limit is raised to the approver's 5,000 EUR. The teammate's own limit is 2,000 EUR.
@@ -98,7 +98,7 @@ Sign in to Mission Control as `ravi@bramble.example`. Open "Talk to Invoice team
 Please post Harbor Lane's fit-out invoice, HL-FIT-07.
 ```
 
-The teammate hands the bill over in the approver's name. The bill is also above the approver's 5,000 EUR. So it keeps waiting. Its card now says that the approver asked for it. It also says the bill is above what the approver may approve alone.
+The teammate hands the bill over in the approver's name. The bill is also above the approver's 5,000 EUR. So it keeps waiting. Its card now says that the approver asked for it. It also says the bill is above what the approver can approve alone.
 
 - **Expect:** The card still waits, and it says the approver asked for it.
 - **Fix if stuck:** Check that you are signed in as the approver, not as the viewer.
@@ -108,7 +108,7 @@ The teammate hands the bill over in the approver's name. The bill is also above 
 Sign in as the admin, and approve the bill.
 
 - **Expect:** The bill is posted.
-- **Fix if stuck:** Check that you are signed in as the admin. Only the admin may approve an amount above 5,000 EUR.
+- **Fix if stuck:** Check that you are signed in as the admin. Only the admin can approve an amount above 5,000 EUR.
 
 ### Step 4: Ask for a follow-up
 
@@ -132,7 +132,7 @@ You can also see the follow-up in Mission Control. Open Invoice teammate, then t
 
 ### Step 5: Cancel the follow-up
 
-Click Cancel follow-up. The timer is removed. Only the person who asked may cancel it. An admin may cancel it too.
+Click Cancel follow-up. The timer is removed. Only the person who asked can cancel it. An admin can cancel it too.
 
 - **Expect:** The timer's status changes, and it no longer fires.
 - **Fix if stuck:** Check that you are signed in as the person who asked, or as the admin.
@@ -146,7 +146,7 @@ Send a second question. Then open its run on the board. The line of tokens in th
 
 ### Step 7: Break it: it: limit lift
 
-One line raises the limit to the person's own limit. It is what lets the approver's request post a bill that the teammate could not post alone. You will remove that line, then watch the test catch it.
+One line raises the limit to the person's own limit. It is what lets the approver's request post a bill that the teammate cannot post alone. You will remove that line, then watch the test catch it.
 
 1. Open `src/server/tools/books.ts` and find `if (allowed) return { reasons: [], state: facts, because:` in the guard of `books.post_bill`.
 2. Delete that line.
@@ -163,7 +163,7 @@ One line raises the limit to the person's own limit. It is what lets the approve
 ## 4. Code Pointer
 
 - `src/server/tools/books.ts`: the guard that raises the limit for a hand-over, only for that request.
-- `src/server/gateway-app.ts`: checks who is signed in, and whether a hand-over may start.
+- `src/server/gateway-app.ts`: checks who is signed in, and whether a hand-over can start.
 
 ## 5. Self-Check
 

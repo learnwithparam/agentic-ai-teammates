@@ -32,13 +32,13 @@ The full order runs in six steps. The first step is `collect`. The last step is 
 
 The news sources are RSS feeds, Hacker News and GDELT. These sources are public, so they need no key.
 
-The teammate is a graph, in `src/server/teammates/news/graph.ts`. Before the gateway takes an edition, it checks the edition again. That check is `editionProblems`. Every card must link to a story that a source gave that day. No card may repeat an earlier edition, or this one.
+The teammate is a graph, in `src/server/teammates/news/graph.ts`. Before the gateway takes an edition, it checks the edition again. That check is `editionProblems`. Every card must link to a story that a source gave that day. A card must not repeat an earlier edition, or this one.
 
 For example, a card with a made-up link is refused. The news teammate reuses the invoice teammate's inbox, worker and gateway. So you do not build the system twice.
 
 A good story from outside the sources can be left out. The new teammate also starts **quiet**. Quiet means its messages wait as drafts until a person releases them.
 
-The **dispatcher** is the program that sends what the outbox holds. It writes the day's cards to the stack's storage, in `src/server/news-shelf.ts`. Mission Control shows them at `/news/`. People in the company can see them if they may see the news teammate.
+The **dispatcher** is the program that sends what the outbox holds. It writes the day's cards to the stack's storage, in `src/server/news-shelf.ts`. Mission Control shows them at `/news/`. People in the company can see them if they have access to the news teammate.
 
 If you set `NEWS_TARGET=github`, the dispatcher commits the cards to your fork of this repo. GitHub Pages is a free way to publish a website from a repo.
 
@@ -92,7 +92,7 @@ Open http://localhost:8790/news/. The cards are there. Swipe to move through the
 > **Shows:** The news cards for one day.
 
 - **Expect:** The day's cards show, one at a time.
-- **Fix if stuck:** Check that you are signed in. Check that your company may see the news teammate.
+- **Fix if stuck:** Check that you are signed in. Check that your company can see the news teammate.
 
 ### Step 4: Break it: it: gateway check
 

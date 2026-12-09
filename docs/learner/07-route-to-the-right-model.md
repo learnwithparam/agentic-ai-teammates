@@ -29,7 +29,7 @@ Here are the main rules.
 - Risky steps go to the deeper look: `screen` and `investigate`.
 - More risky steps: `brief` and `select`.
 - Also risky: `tidy` and `act`.
-- `act` is a chat that may set a follow-up, or take on a bill in a person's name. Once, the quick check set a follow-up for the wrong day. The next time, it set none.
+- `act` is a chat that can set a follow-up, or take on a bill in a person's name. Once, the quick check set a follow-up for the wrong day. The next time, it set none.
 - Screening moved to the deeper look. The quick check missed the injection invoice 4 times in 10. An injection invoice is a file that tries to give the model new orders.
 - A schema failure goes up to the deeper look. So does an error on the quick check.
 - A schema failure means the answer does not have the shape the code expects. For example, a schema failure on the quick check goes to the deeper look.

@@ -4,7 +4,7 @@
 
 **The problem:** You close the laptop lid, and the teammates stop. A bill arrives at night, and nothing reads it.
 
-**Your goal:** Run every program from one package, the same way a server would. Then put a real domain name with a secure connection in front of it. Last, you can connect the invoice teammate to a real Gmail inbox. You can also connect it to Google Drive. Both are optional.
+**Your goal:** Run every program from one package, the same way a server does. Then put a real domain name with a secure connection in front of it. Last, you can connect the invoice teammate to a real Gmail inbox. You can also connect it to Google Drive. Both are optional.
 
 ## 2. Picture & Mental Model
 
@@ -41,7 +41,7 @@ The apps send their notices to Mission Control's local port. The address is set 
 
 When that address changes, the gateway moves every **watch** the next time it starts. A watch is a request. It asks an app to send its notices to an address. The old address gets no more notices.
 
-Every address changes when you deploy. Sign-in, the board and the apps' notices all move. If you forget one, the apps may still send notices to your laptop. Nothing reports that the server never heard.
+Every address changes when you deploy. Sign-in, the board and the apps' notices all move. If you forget one, the apps can still send notices to your laptop. Nothing reports that the server never heard.
 
 This diagram shows a watch that moves to the new address. A name that the server does not route is refused.
 
@@ -146,7 +146,7 @@ Drive's notice carries the secret token of its channel. A channel is a watch on 
 
 Gmail takes no idempotency key. So the gateway keeps its own record of each send.
 
-If a reply's answer never came back, the email may have gone out. The gateway then refuses to send it again. The outbox shows why. Check the Sent folder before you send it again by hand.
+If a reply's answer never came back, the email can have gone out. The gateway then refuses to send it again. The outbox shows why. Check the Sent folder before you send it again by hand.
 
 Keep two things safe. The `.env` file holds every secret. The Postgres and MinIO volumes hold every invoice, run and memory note. A volume is saved data that Docker keeps for a container.
 

@@ -22,7 +22,7 @@ A **teammate** is a program that does one job, such as reading invoices. A teamm
 
 **Settings** are values that a program needs, such as a key or a password. They live in a file called `.env`. A **key** is a secret code. It lets a program use a paid service.
 
-OpenFGA decides who may do what. MinIO stores files, the same way Amazon S3 does.
+OpenFGA decides who can do what. MinIO stores files, the same way Amazon S3 does.
 
 Setup creates one company, a design studio called "Bramble Studio". Setup also creates three people:
 

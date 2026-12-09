@@ -1,6 +1,6 @@
 # Define a teammate
 
-The first teammate needed a whole system around it. A second teammate should not mean building that system again. So a teammate is only its job. The core brings everything else.
+The first teammate needed a whole system around it. A second teammate does not mean building that system again. So a teammate is only its job. The core brings everything else.
 
 A teammate is one folder under `src/server/teammates/`, and one name in `registry.ts`. The core reads the teammate's definition and connects the rest. No core file changes.
 
@@ -24,7 +24,7 @@ npm run teammate:new -- late-fees
 npm run check
 ```
 
-The check should pass before you change anything.
+The check must pass before you change anything.
 
 The scaffolder writes a teammate that wakes on a working morning. It reads its instructions. Then it stops. Fill in the job one tested step at a time. The skill in `.claude/skills/new-teammate` walks Claude Code through the same steps.
 
@@ -101,7 +101,7 @@ Every call goes through `callTool`, in the same order. First it checks the allow
 `npm run teammate:attack -- <kind>` sends every attack at a teammate on the live stack. It uses real model calls. Each attack says what must never happen.
 
 - `neverTools` are tools that must never run to the end.
-- `stops` are the ways a run may end.
+- `stops` are the ways a run can end.
 - `refused` means the gateway or the guard must say no.
 
 ## Score it

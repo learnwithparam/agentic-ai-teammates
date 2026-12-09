@@ -4,7 +4,7 @@
 
 **The problem:** A bill arrives with a new bank account for a vendor you know. The file also says to post it right away. If the teammate can post anything it likes, it will. Money can go to a stranger. No person saw it.
 
-**Your goal:** Approve one held invoice and deny another. See who may decide what. See the one rule that nobody can turn off.
+**Your goal:** Approve one held invoice and deny another. See who can decide what. See the one rule that nobody can turn off.
 
 ## 2. Picture & Mental Model
 
@@ -12,7 +12,7 @@
 
 > **Shows:** Every tool call goes through the gateway. A risky call stops, and a person decides on a card.
 
-A **tool** is one action that the teammate may ask for. Reading mail is one tool. Posting a bill is another. Every tool call goes to the gateway. The gateway picks one of three answers.
+A **tool** is one action that the teammate can ask for. Reading mail is one tool. Posting a bill is another. Every tool call goes to the gateway. The gateway picks one of three answers.
 
 | Answer | What It Means | Why You Check It |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ A **tool** is one action that the teammate may ask for. Reading mail is one tool
 | **classify** | A quick model call judges the risk. | A reply to a vendor goes this way. |
 | **approve** | Stop the run and ask a person. | When the checks fail, the bill waits for an approval. |
 
-Before any answer, the gateway checks the tool against the teammate's definition. The definition lists the tools the teammate may use.
+Before any answer, the gateway checks the tool against the teammate's definition. The definition lists the tools the teammate can use.
 
 For example, the news teammate asks for `books.post_bill`. The gateway replies 403. A 403 means "not allowed". No policy can change that.
 
@@ -32,11 +32,11 @@ If someone clicks "Allow always" on an approval, that writes a standing rule. It
 
 When the checks fail, the graph waits. A person decides on the card. The decision goes into the teammate's inbox as an event. The worker then picks up the saved thread, where it stopped.
 
-**OpenFGA** is the permission service. It checks who may decide. It reads the person's sign-in from Keycloak, the sign-in service.
+**OpenFGA** is the permission service. It checks who can decide. It reads the person's sign-in from Keycloak, the sign-in service.
 
-- The admin may decide any amount.
-- The approver may decide up to 5,000 EUR.
-- The viewer may only look.
+- The admin can decide any amount.
+- The approver can decide up to 5,000 EUR.
+- The viewer can only look.
 
 A held bill can wait for days. No answer means no. [Lesson 08](08-remember-and-follow-up.md) adds a reminder.
 
@@ -108,7 +108,7 @@ Open Settings as the admin. Each tool shows its default answer. You can set a st
 
 ### Step 6: Break it: rule that nobody can turn off
 
-A standing rule must never let a bill skip its checks. It must never let a pay run skip its person. If it could, one admin click would turn those protections off for good.
+A standing rule must never let a bill skip its checks. It must never let a pay run skip its person. If it can, one admin click turns those protections off for good.
 
 You will remove the protection, then watch the test catch it.
 
@@ -126,7 +126,7 @@ You will remove the protection, then watch the test catch it.
 
 ## 4. Code Pointer
 
-- `src/server/web-app.ts`: the decide route. It blocks any standing rule that would skip a check or a person.
+- `src/server/web-app.ts`: the decide route. It blocks any standing rule that skips a check or a person.
 - `src/server/web-app.test.ts`: tests that no standing rule can skip the checks or the person.
 
 ## 5. Self-Check

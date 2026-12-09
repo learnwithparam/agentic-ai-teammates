@@ -99,7 +99,7 @@ Open QuirkBooks at http://localhost:8803. Open the Bills tab.
 
 Two workers can try to post the same bill at the same moment. A worker is a program that does a teammate's jobs. The lock stops both from posting. Without the lock, both workers see no earlier answer. Then both add a bill.
 
-For example, two copies of one bill would reach the books at once.
+For example, one bill sent twice reaches the books as two copies at once.
 
 1. Open `apps/quirkbooks/store.ts` and find `postBill`.
 2. Delete the line with `pg_advisory_xact_lock`. That line takes the lock.
