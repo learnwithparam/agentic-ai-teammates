@@ -1,6 +1,5 @@
-// Plain-writing rules that a script can check exactly. They come from the simple-english skill
-// (Hermes Agent, MIT, pinned in lwp-claude-plugins), which is based on ASD-STE100 for technical text.
-// Self-contained: it imports nothing, so one copy of this file is enough for a repo that runs it.
+// Plain-writing rules a script can check exactly, from the simple-english skill (Hermes Agent, MIT,
+// based on ASD-STE100). Self-contained: it imports nothing, so one copy is enough for a repo that runs it.
 // Only prose is checked: code blocks, tables, headings, images and Expect lines are skipped.
 import { fileURLToPath } from "node:url";
 
