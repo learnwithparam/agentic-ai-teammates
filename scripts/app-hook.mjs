@@ -1,7 +1,5 @@
-// The first lesson page of a workshop introduces the app before the problem.
-// Its "## 1. Hook & Goal" section must start with a line "**The app:**", above "**The problem:**".
-// Usage: node scripts/app-hook.mjs FILE...   A file with no "## 1. Hook & Goal" is skipped.
-// scripts/app-hook.mjs is teach's file. Each repo copies it as is.
+// The first lesson page introduces the app: its "## 1. Hook & Goal" starts with "**The app:**",
+// above "**The problem:**". Usage: node scripts/app-hook.mjs FILE... A file with no hook is skipped.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
