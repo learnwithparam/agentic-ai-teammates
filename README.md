@@ -9,7 +9,7 @@ You build three teammates:
 - **The news teammate** reads RSS feeds, Hacker News and GDELT each morning. Exa joins when you give it a key. It picks the stories that matter to a design studio and publishes them as swipe cards.
 - **The payments teammate** finds the bills due each working morning. It asks a person to approve one pay run. It never pays a bill whose vendor's bank details changed after it was posted. Paying records the payment in QuirkBooks, and no bank money moves.
 
-The teammates also hand work to each other. The invoice teammate may post a bill due within five days. Then it asks the payments teammate to run today. A person still approves every pay run.
+The teammates also hand work to each other. The invoice teammate can post a bill due within five days. Then it asks the payments teammate to run today. A person still approves every pay run.
 
 Each teammate has its own page in Mission Control. Work shows its cards. Schedule shows what it does next. Memory shows what it keeps.
 
@@ -18,14 +18,14 @@ The design follows the five parts of [Building always-on agents](https://claude.
 - **Inbox** holds each event until the work is done.
 - **Timers** wake a teammate on a schedule or at a set time.
 - **Memory** keeps what a teammate must not forget.
-- **Permissions** decide what each action may do, and who may approve it.
+- **Permissions** decide what each action can do, and who can approve it.
 - **Outbox** holds each message until it is sent.
 
 ## What runs
 
 - **Postgres** stores the inbox and the timers. It also stores the outbox and the runs.
 - **Keycloak** signs people in. Each company is a Keycloak organization.
-- **OpenFGA** decides who may see a teammate or decide an approval.
+- **OpenFGA** decides who can see a teammate or decide an approval.
 - **MinIO** stores files on your machine. In production you point the same code at R2 or S3.
 
 Nothing here is a stand-in. Every model call is real, and every service is the one you deploy.
@@ -191,7 +191,7 @@ npm run invoices:run -- --routing all
 
 This screens and reads every case with real model calls, then runs the checks against QuirkBooks's starting books. Nothing is posted, and the gateway must be running.
 
-The table counts the right cases and the wrong postings. It also shows the cost per 100 invoices. The run fails if any invoice would post that should wait. With `--routing all` it also scores each model alone.
+The table counts the right cases and the wrong postings. It also shows the cost per 100 invoices. The run fails if any invoice that must wait gets posted. With `--routing all` it also scores each model alone.
 
 Each teammate names its own eval in its definition. This runs one teammate's eval, or every one:
 
