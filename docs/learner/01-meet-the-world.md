@@ -2,6 +2,8 @@
 
 ## 1. Hook & Goal
 
+**The app:** Three apps stand in for real ones. LMail holds mail. LDrive holds shared files. QuirkBooks keeps the books. Each one runs on its own port.
+
 **The problem:** A teammate that works on a fake inbox looks fine. Real apps are different. They can fail partway through. When that happens, a retry can send the same bill twice. Then the books show two bills for one invoice.
 
 **Your goal:** Send a real invoice by mail. See it arrive in LMail. Then see QuirkBooks keep one bill when the same request arrives twice.

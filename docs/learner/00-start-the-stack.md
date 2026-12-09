@@ -2,9 +2,11 @@
 
 ## 1. Hook & Goal
 
-**The problem:** You cannot meet the teammates until the stack runs. The stack is the set of programs and services the teammates use. Each part must start first. If one part is missing, the teammates cannot work. They have nowhere to read, store or send.
+**The app:** A small design studio with three people. AI teammates read its mail and files, and post its bills to the books. Each teammate does one job.
 
-**Your goal:** Start every part of the stack. Check that each part answers. Then learn what each part does.
+**The problem:** The studio gets its bills by mail. A teammate must know who can approve each bill. It must also write down what it did. Without that record, nobody can tell whether a bill was paid twice.
+
+**Your goal:** Start every part of the stack, and check that each part answers.
 
 ## 2. Picture & Mental Model
 
