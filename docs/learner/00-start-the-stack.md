@@ -13,10 +13,10 @@
 <!-- canvas -->
 ![Start the parts of the system.](../images/canvas/start-the-parts-of-the-system.svg)
 
-Step through [Start the parts of the system](https://canvas.learnwithparam.com/case.html#teammates/7) one part at a time.
-<!-- /canvas -->
 
 > **Shows:** The parts that start first, and how the teammates use them.
+Step through [Start the parts of the system](https://canvas.learnwithparam.com/case.html#teammates/7) one part at a time.
+<!-- /canvas -->
 
 A **teammate** is a program that does one job, such as reading invoices. A teammate needs helpers to work. These helpers are the stack.
 

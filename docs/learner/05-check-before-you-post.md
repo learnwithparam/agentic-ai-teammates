@@ -11,10 +11,10 @@
 <!-- canvas -->
 ![Check the facts with plain code.](../images/canvas/check-the-facts-with-plain-code.svg)
 
-Step through [Check the facts with plain code](https://canvas.learnwithparam.com/case.html#teammates/12) one part at a time.
-<!-- /canvas -->
 
 > **Shows:** Plain code compares the invoice with the facts in QuirkBooks. This happens before anything is posted.
+Step through [Check the facts with plain code](https://canvas.learnwithparam.com/case.html#teammates/12) one part at a time.
+<!-- /canvas -->
 
 The fix is one function written in plain code. It compares the invoice with the books. Then it returns a list of reasons to hold the invoice. No model takes part in this step.
 

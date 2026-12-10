@@ -11,10 +11,10 @@
 <!-- canvas -->
 ![Let a new teammate pay bills.](../images/canvas/let-a-new-teammate-pay-bills.svg)
 
-Step through [Let a new teammate pay bills](https://canvas.learnwithparam.com/case.html#teammates/19) one part at a time.
-<!-- /canvas -->
 
 > **Shows:** The payments teammate is one folder. The core runs it, and three checks protect the money before it moves.
+Step through [Let a new teammate pay bills](https://canvas.learnwithparam.com/case.html#teammates/19) one part at a time.
+<!-- /canvas -->
 
 A teammate is one folder under `src/server/teammates/`. It also has one name in `registry.ts`. The registry is the list of all teammates.
 

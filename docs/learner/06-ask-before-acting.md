@@ -11,10 +11,10 @@
 <!-- canvas -->
 ![Ask a person before a risky action.](../images/canvas/ask-a-person-before-a-risky-action.svg)
 
-Step through [Ask a person before a risky action](https://canvas.learnwithparam.com/case.html#teammates/13) one part at a time.
-<!-- /canvas -->
 
 > **Shows:** Every tool call goes through the gateway. A risky call stops, and a person decides on a card.
+Step through [Ask a person before a risky action](https://canvas.learnwithparam.com/case.html#teammates/13) one part at a time.
+<!-- /canvas -->
 
 A **tool** is one action that the teammate can ask for. Reading mail is one tool. Posting a bill is another. Every tool call goes to the gateway. The gateway picks one of three answers.
 

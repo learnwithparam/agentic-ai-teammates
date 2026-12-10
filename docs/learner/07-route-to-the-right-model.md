@@ -11,10 +11,10 @@
 <!-- canvas -->
 ![Send easy work to a cheaper model.](../images/canvas/send-easy-work-to-a-cheaper-model.svg)
 
-Step through [Send easy work to a cheaper model](https://canvas.learnwithparam.com/case.html#teammates/14) one part at a time.
-<!-- /canvas -->
 
 > **Shows:** Easy steps go to the quick check. Risky steps go to the deeper look. A person takes over when the budget runs out.
+Step through [Send easy work to a cheaper model](https://canvas.learnwithparam.com/case.html#teammates/14) one part at a time.
+<!-- /canvas -->
 
 There are two **tiers**. A tier is a level of model. The quick check is cheaper. The deeper look is stronger, and it costs more. The screen shows the tier, never the model's name.
 

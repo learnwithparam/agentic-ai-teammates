@@ -11,10 +11,10 @@
 <!-- canvas -->
 ![Add a second teammate without copying.](../images/canvas/add-a-second-teammate-without-copying.svg)
 
-Step through [Add a second teammate without copying](https://canvas.learnwithparam.com/case.html#teammates/16) one part at a time.
-<!-- /canvas -->
 
 > **Shows:** The news teammate reuses the inbox, the worker and the gateway of the invoice teammate. Only its steps are new.
+Step through [Add a second teammate without copying](https://canvas.learnwithparam.com/case.html#teammates/16) one part at a time.
+<!-- /canvas -->
 
 The news teammate is a second teammate. It follows fixed steps.
 
