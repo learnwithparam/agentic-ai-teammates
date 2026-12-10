@@ -11,8 +11,8 @@
 <!-- canvas -->
 ![Talk to a teammate safely.](../images/canvas/talk-to-a-teammate-safely.svg)
 
-
 > **Shows:** You type to a teammate in a chat panel. The teammate can only do what your own role allows.
+
 Step through [Talk to a teammate safely](https://canvas.learnwithparam.com/case.html#teammates/20) one part at a time.
 <!-- /canvas -->
 

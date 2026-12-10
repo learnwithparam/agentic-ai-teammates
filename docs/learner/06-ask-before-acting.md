@@ -11,8 +11,8 @@
 <!-- canvas -->
 ![Ask a person before a risky action.](../images/canvas/ask-a-person-before-a-risky-action.svg)
 
-
 > **Shows:** Every tool call goes through the gateway. A risky call stops, and a person decides on a card.
+
 Step through [Ask a person before a risky action](https://canvas.learnwithparam.com/case.html#teammates/13) one part at a time.
 <!-- /canvas -->
 
