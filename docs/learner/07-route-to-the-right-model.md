@@ -11,8 +11,8 @@
 <!-- canvas -->
 ![Send easy work to a cheaper model.](../images/canvas/send-easy-work-to-a-cheaper-model.svg)
 
-> **Shows:** Easy steps go to the quick check. Risky steps go to the deeper look. A person takes over when the budget runs out.
 
+> **Shows:** Easy steps go to the quick check. Risky steps go to the deeper look. A person takes over when the budget runs out.
 Step through [Send easy work to a cheaper model](https://canvas.learnwithparam.com/case.html#teammates/14) one part at a time.
 <!-- /canvas -->
 

@@ -11,8 +11,8 @@
 <!-- canvas -->
 ![Let a new teammate pay bills.](../images/canvas/let-a-new-teammate-pay-bills.svg)
 
-> **Shows:** The payments teammate is one folder. The core runs it, and three checks protect the money before it moves.
 
+> **Shows:** The payments teammate is one folder. The core runs it, and three checks protect the money before it moves.
 Step through [Let a new teammate pay bills](https://canvas.learnwithparam.com/case.html#teammates/19) one part at a time.
 <!-- /canvas -->
 

@@ -11,8 +11,8 @@
 <!-- canvas -->
 ![Check the facts with plain code.](../images/canvas/check-the-facts-with-plain-code.svg)
 
-> **Shows:** Plain code compares the invoice with the facts in QuirkBooks. This happens before anything is posted.
 
+> **Shows:** Plain code compares the invoice with the facts in QuirkBooks. This happens before anything is posted.
 Step through [Check the facts with plain code](https://canvas.learnwithparam.com/case.html#teammates/12) one part at a time.
 <!-- /canvas -->
 

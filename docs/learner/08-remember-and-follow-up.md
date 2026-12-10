@@ -11,8 +11,8 @@
 <!-- canvas -->
 ![Remember decisions to follow up later.](../images/canvas/remember-decisions-to-follow-up-later.svg)
 
-> **Shows:** A timer wakes the teammate at the right time. The teammate keeps notes about past decisions, so it does not ask the same question twice.
 
+> **Shows:** A timer wakes the teammate at the right time. The teammate keeps notes about past decisions, so it does not ask the same question twice.
 Step through [Remember decisions to follow up later](https://canvas.learnwithparam.com/case.html#teammates/15) one part at a time.
 <!-- /canvas -->
 

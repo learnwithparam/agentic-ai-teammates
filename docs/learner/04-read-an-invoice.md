@@ -11,8 +11,8 @@
 <!-- canvas -->
 ![Split the job into fixed steps.](../images/canvas/split-the-job-into-fixed-steps.svg)
 
-> **Shows:** The invoice job is split into fixed steps. Each step is a node, and the nodes run in order.
 
+> **Shows:** The invoice job is split into fixed steps. Each step is a node, and the nodes run in order.
 Step through [Split the job into fixed steps](https://canvas.learnwithparam.com/case.html#teammates/11) one part at a time.
 <!-- /canvas -->
 
