@@ -8,7 +8,11 @@
 
 ## 2. Picture & Mental Model
 
+<!-- canvas -->
 ![Keep the teammate running on a server.](../images/canvas/keep-the-teammate-running-on-a-server.svg)
+
+Step through [Keep the teammate running on a server](https://canvas.learnwithparam.com/case.html#teammates/18) one part at a time.
+<!-- /canvas -->
 
 > **Shows:** One package runs every program on a server. One door takes in the web traffic. That door is Caddy.
 

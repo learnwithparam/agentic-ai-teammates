@@ -10,7 +10,11 @@ The notice is lost. Nobody knows the bill came in.
 
 ## 2. Picture & Mental Model
 
+<!-- canvas -->
 ![Save every bill before working on it.](../images/canvas/save-every-bill-before-working-on-it.svg)
+
+Step through [Save every bill before working on it](https://canvas.learnwithparam.com/case.html#teammates/9) one part at a time.
+<!-- /canvas -->
 
 > **Shows:** The web handler saves each notice and replies at once. A worker does the work later.
 

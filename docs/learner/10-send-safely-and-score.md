@@ -8,7 +8,11 @@
 
 ## 2. Picture & Mental Model
 
+<!-- canvas -->
 ![Send each message only once.](../images/canvas/send-each-message-only-once.svg)
+
+Step through [Send each message only once](https://canvas.learnwithparam.com/case.html#teammates/17) one part at a time.
+<!-- /canvas -->
 
 > **Shows:** The teammate writes an email into a list and stops. A separate program reads the list and sends each email.
 

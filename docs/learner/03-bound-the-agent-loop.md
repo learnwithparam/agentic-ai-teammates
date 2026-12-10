@@ -8,7 +8,11 @@
 
 ## 2. Picture & Mental Model
 
+<!-- canvas -->
 ![Stop the loop before it costs too much.](../images/canvas/stop-the-loop-before-it-costs-too-much.svg)
+
+Step through [Stop the loop before it costs too much](https://canvas.learnwithparam.com/case.html#teammates/10) one part at a time.
+<!-- /canvas -->
 
 > **Shows:** The model asks for a tool. Our code runs it and sends the result back. The loop stops at a limit.
 

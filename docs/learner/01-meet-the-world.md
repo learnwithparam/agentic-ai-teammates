@@ -10,7 +10,11 @@
 
 ## 2. Picture & Mental Model
 
+<!-- canvas -->
 ![Connect the agent to real apps.](../images/canvas/connect-the-agent-to-real-apps.svg)
+
+Step through [Connect the agent to real apps](https://canvas.learnwithparam.com/case.html#teammates/8) one part at a time.
+<!-- /canvas -->
 
 > **Shows:** The teammate calls three apps through their web addresses. Mission Control hears about new mail and new files.
 
